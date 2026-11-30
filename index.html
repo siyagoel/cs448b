@@ -160,6 +160,9 @@
     }
     .article-end a { color: #222; }
     .article-end p { margin: 0 0 12px; }
+    .article-end h2 + ul, .article-end .sources { margin: 0 0 14px; padding-left: 18px; }
+    .article-end .sources li { margin: 0 0 4px; }
+    .article-end p + h2 { margin-top: 22px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 </head>
@@ -427,11 +430,13 @@
   <footer class="article-end">
     <h2>About the data</h2>
     <p>
-      Daily PM2.5 comes from EPA AirData for ten Bay Area counties. Satellite smoke comes from NOAA’s Hazard Mapping
-      System, and fire dates come from CalFire. For each county and day, smoke is the thickest satellite smoke area
+      Daily PM2.5 comes from <a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData</a> for ten
+      Bay Area counties. Satellite smoke comes from NOAA’s
+      <a href="https://www.ospo.noaa.gov/products/land/hms.html">Hazard Mapping System</a>, and fire dates come from
+      <a href="https://www.fire.ca.gov/incidents">CalFire</a>. For each county and day, smoke is the thickest satellite smoke area
       that covers at least 5% of the county. The first chart’s smoke strip shows the thickest smoke over any of the ten
       counties. A county’s PM2.5 for a day is the average of its reporting monitors. More notes are in
-      <a href="DATA.md">DATA.md</a>.
+      <a href="https://github.com/siyagoel/cs448b/blob/main/DATA.md">DATA.md</a>.
     </p>
     <p>
       <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups”
@@ -445,6 +450,17 @@
       use the Aug. 1 to Nov. 15 fire season. The local-fire comparison uses Aug. 16 to Oct. 31 by default, when local
       fires were burning.
     </p>
+    <h2>Sources</h2>
+    <ul class="sources">
+      <li><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData: daily PM2.5 (parameter 88101), 2017–2021</a></li>
+      <li><a href="https://www.ospo.noaa.gov/products/land/hms.html">NOAA Hazard Mapping System: satellite smoke polygons, 2020</a></li>
+      <li><a href="https://www.fire.ca.gov/incidents">CalFire: 2020 incident records</a></li>
+      <li><a href="https://github.com/codeforgermany/click_that_hood">County outlines: codeforgermany/click_that_hood (Census-derived)</a></li>
+      <li><a href="https://www.mv-voice.com/square/print/2020/09/09/wildfire-smoke-darkens-sky-while-layer-of-fog-protects-bay-area-air-quality">Mountain View Voice: smoke above the marine layer on Sept. 9, 2020</a></li>
+      <li><a href="https://www.epa.gov/wildfires/wildfire-smoke-and-health">EPA: Wildfire smoke and health</a></li>
+      <li><a href="https://hsph.harvard.edu/news/cardiorespiratory-effects-of-wildfire-smoke-particles-can-persist-for-months-even-after-a-fire-has-ended">Harvard Chan School: health effects of wildfire smoke can last for months (2025)</a></li>
+    </ul>
+    <p>Code and data: <a href="https://github.com/siyagoel/cs448b">github.com/siyagoel/cs448b</a></p>
   </footer>
 
   <script src="js/shared.js?v=axes1"></script>
