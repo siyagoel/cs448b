@@ -175,7 +175,7 @@
       lines.forEach((line, i) => t.append("tspan").attr("x", lx).attr("dy", i ? 13 : 0)
         .attr("font-weight", i ? 400 : 600).attr("fill", i ? "#444" : "#111").text(line));
     };
-    annotate("2020-09-09", ["Sept. 9: orange sky", "heavy smoke overhead,", "Bay median only 28"], "left", 95, "#c45c26");
+    annotate("2020-09-09", ["Sept. 9: orange sky", "heavy smoke in the sky,", "Bay median only 28"], "left", 95, "#c45c26");
     annotate("2020-09-11", ["Sept. 11: the real peak", "Bay median 130 µg/m³"], "right", 128, "#c45c26");
 
     g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5));

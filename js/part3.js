@@ -56,7 +56,7 @@
     d3.select("#p3-sum").html(
       high === 0
         ? `No county-day reaches ${S.thr} µg/m³.`
-        : `Across all of 2020, <b>${pct(c.agree / high)}</b> of unhealthy county-days (${S.thr} µg/m³ or more) had ${densLabel[S.minLevel].toLowerCase()} or thicker smoke overhead. ` +
+        : `Across all of 2020, <b>${pct(c.agree / high)}</b> of unhealthy county-days (${S.thr} µg/m³ or more) had ${densLabel[S.minLevel].toLowerCase()} or thicker smoke in the sky. ` +
           `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`
     );
   }
