@@ -114,22 +114,30 @@
     const atEnd = L.idx === calDays.length - 1;
     const tPeak = lead(peakVal);
     const tAny = lead((s) => s.nAny);
+    const day = (x) => (x && x.peak ? `${fmtS(x.peak.date)}, ${x.peak.median.toFixed(0)} µg/m³` : "no data");
+    const ord = (n) => ["", "1st", "2nd", "3rd", "4th", "5th"][n];
     if (atEnd && L.winKey === "all") {
+      const r = rank(peakVal);
       d3.select("#years-sum").html(
-        `2020 ranks <b>#${rank(peakVal)}</b> of 5 for its worst single day (${s20.peak ? fmtS(s20.peak.date) + " · " + s20.peak.median.toFixed(0) : "–"} vs ${tPeak.peak ? fmtS(tPeak.peak.date) + " · " + tPeak.peak.median.toFixed(0) : "–"} µg/m³ in ${tPeak.year}), ` +
-        `but <b>#${rank((s) => s.nAny)}</b> for days when at least one county had unhealthy air (${s20.nAny} days). ` +
-        `A sharp late peak made ${tPeak.year} look worse on paper. However, 2020 had the most unhealthy days <i>somewhere</i> in the Bay, spread across about six weeks.`);
+        (r === 1
+          ? `Over the full year, 2020 had the worst single day of the five years (<b>${day(s20)}</b>). `
+          : `Over the full year, 2020’s worst day (<b>${day(s20)}</b>) was only the ${ord(r)} worst of the five years. ${tPeak.year} had a worse single day (<b>${day(tPeak)}</b>). `) +
+        `But 2020 ranks <b>#${rank((s) => s.nAny)}</b> for days with unhealthy air somewhere in the Bay (<b>${s20.nAny}</b> days), spread over about six weeks. ` +
+        (r === 1 ? "" : `One sharp peak made ${tPeak.year} look worse, but 2020’s bad air lasted longer.`));
     } else if (atEnd && L.winKey === "season") {
       d3.select("#years-sum").html(
-        `From Aug. 1 to Nov. 15, 2020 had the most days when at least one county had unhealthy air (<b>${s20.nAny}</b>` +
-        (tAny.year === 2020 ? "" : `, currently led by ${tAny.year} with ${tAny.nAny}`) +
-        `). The worst single day in this window was <b>${tPeak.peak ? fmtS(tPeak.peak.date) + " · " + tPeak.peak.median.toFixed(0) : "–"} µg/m³</b> in ${tPeak.year}. ` +
-        `Press <b>Play</b> from the start to watch 2020 pull ahead week by week. Then switch to Full year to see 2018’s sharper November peak.`);
+        (tAny.year === 2020
+          ? `From Aug. 1 to Nov. 15, 2020 had the most days with unhealthy air somewhere in the Bay (<b>${s20.nAny}</b>). `
+          : `From Aug. 1 to Nov. 15, ${tAny.year} had the most days with unhealthy air somewhere in the Bay (<b>${tAny.nAny}</b>). 2020 had ${s20.nAny}. `) +
+        `The worst single day in this window was in ${tPeak.year} (<b>${day(tPeak)}</b>). ` +
+        `Press <b>Play</b> from the start to watch 2020 pull ahead week by week, then click Full year to see 2018’s late peak.`);
     } else {
       d3.select("#years-sum").html(
-        `Through <b>${fmtS(cal)}</b>: the most days with unhealthy air somewhere in the Bay belong to <b>${tAny.year}</b> (${tAny.nAny})` +
-        (tAny.year === 2020 ? ", so 2020 is ahead" : `, while 2020 has ${s20.nAny}`) +
-        `. The worst single day so far belongs to <b>${tPeak.year}</b> (${tPeak.peak ? fmtS(tPeak.peak.date) + " · " + tPeak.peak.median.toFixed(0) : "–"} µg/m³).`);
+        `Through <b>${fmtS(cal)}</b>: ` +
+        (tAny.year === 2020
+          ? `2020 has the most days with unhealthy air somewhere in the Bay (<b>${s20.nAny}</b>). `
+          : `${tAny.year} has the most days with unhealthy air somewhere in the Bay (<b>${tAny.nAny}</b>). 2020 has ${s20.nAny}. `) +
+        `The worst single day so far was in ${tPeak.year} (${day(tPeak)}).`);
     }
   }
 
