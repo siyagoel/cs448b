@@ -565,20 +565,20 @@
     if (document.querySelector("#v-agree-only")) chartAgreeOnly();
     if (document.querySelector("#v-multi")) chartMulti();
     d3.selectAll("#p3-level button").classed("on", function () { return +this.dataset.level === S.minLevel; });
+    d3.selectAll("#p3-thr-btns button").classed("on", function () { return +this.dataset.thr === S.thr; });
     d3.select("#p3-clear").style("display", S.cat || FP.sel.size ? null : "none");
     d3.select("#p3-bars-date").text(fmt(barsDays[Bars.idx]));
     const slider = document.getElementById("p3-bars-slider");
     if (slider) { slider.max = barsDays.length - 1; slider.value = Bars.idx; }
   }
 
-  d3.select("#p3-range").on("input", function () { S.thr = +this.value; redraw(); });
+  d3.selectAll("#p3-thr-btns button").on("click", function () { S.thr = +this.dataset.thr; redraw(); });
   d3.selectAll("#p3-level button").on("click", function () { S.minLevel = +this.dataset.level; redraw(); });
   d3.select("#p3-clear").on("click", () => { S.cat = null; FP.sel.clear(); FP._notifyCounties(); });
   FP.onCounties(() => redraw());
   d3.select("#p3-reset").on("click", () => {
     stopBarsPlay();
     S.thr = 35; S.minLevel = 1; S.cat = null;
-    document.getElementById("p3-range").value = 35;
     Bars.idx = barsDays.length - 1;
     FP.sel.clear();
     FP._notifyCounties(); // redraws section 3 and repaints the section 2 race
