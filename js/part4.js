@@ -378,13 +378,13 @@
     if (!dropped.length) d3.select("#local-drop").html("");
     else {
       // group the left-out counties by reason, so the note reads as one plain sentence
-      const reason = (d) => (d.off.n < MIN && d.on.n < MIN ? "too few smoky days to compare"
-        : d.off.n < MIN ? "almost every smoky day had a fire in the county"
-        : "almost no smoky days had a fire in the county");
+      const reason = (d) => (d.off.n < MIN && d.on.n < MIN ? `fewer than ${MIN} smoky days in either group`
+        : d.off.n < MIN ? `fewer than ${MIN} smoky days with no fire in the county`
+        : `fewer than ${MIN} smoky days with a fire in the county`);
       const groups = d3.groups(dropped, reason);
       const list = (arr) => arr.length === 1 ? arr[0] : arr.length === 2 ? arr.join(" and ") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
       const parts = groups.map(([why, ds]) => `${list(ds.map((d) => d.county))} (${why})`);
-      d3.select("#local-drop").html(`Not shown: ${list(parts)}. A county needs at least ${MIN} smoky days in each group to compare fairly.`);
+      d3.select("#local-drop").html(`Not shown: ${list(parts)}. Each county needs at least ${MIN} smoky days with a fire and ${MIN} without one for a fair comparison.`);
     }
 
     const sm = { top: 8, right: 64, bottom: 44, left: 100 };
