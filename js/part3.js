@@ -56,7 +56,7 @@
     d3.select("#p3-sum").html(
       high === 0
         ? `No county-day reaches ${S.thr} µg/m³.`
-        : `Across all of 2020, <b>${pct(c.agree / high)}</b> of unhealthy county-days (${S.thr} µg/m³ or more) had ${densLabel[S.minLevel].toLowerCase()} or thicker smoke in the sky. ` +
+        : `All of 2020: ${c.agree === high ? "<b>every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
           `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`
     );
   }
@@ -372,7 +372,7 @@
     const agreeN = d3.sum(stats, (s) => s.agree);
     const nDays = new Set(data.filter((d) => catOf(d) === "agree").map((d) => +d.date)).size;
     d3.select("#p3-bars-sum").html(
-      `Through <b>${fmtL(through)}</b>: <b>${agreeN}</b> county-days had both smoke and unhealthy air, spread across <b>${nDays}</b> calendar days.`
+      `From Aug. 1 to <b>${fmt(through)}</b>: <b>${agreeN}</b> county-days had both smoke and unhealthy air. They fell on just <b>${nDays}</b> different dates.`
     );
   }
 
