@@ -297,8 +297,8 @@
   const HMS_WHEN = { 1: "smoky", 2: "medium or thicker smoke", 3: "heavy smoke" };
 
   function lfBase() {
-    const lo = lf.season ? new Date(2020, 7, 16) : new Date(2020, 0, 1);
-    const hi = lf.season ? new Date(2020, 9, 31) : new Date(2020, 11, 31);
+    const lo = lf.season ? new Date(2020, 7, 1) : new Date(2020, 0, 1);
+    const hi = lf.season ? new Date(2020, 10, 15) : new Date(2020, 11, 31);
     return cd.filter((d) => d.pm != null && d.hms >= lf.minHms && d.date >= lo && d.date <= hi);
   }
   function lfStats(rows) {
@@ -312,7 +312,7 @@
     const base = focused.length ? baseAll.filter((d) => lf.focus.has(d.county)) : baseAll;
     const off = lfStats(base.filter((d) => !d.fire));
     const on = lfStats(base.filter((d) => d.fire));
-    const when = `${HMS_WHEN[lf.minHms]} days${lf.season ? " from Aug. 16 to Oct. 31" : " in 2020"}`;
+    const when = `${HMS_WHEN[lf.minHms]} days${lf.season ? " from Aug. 1 to Nov. 15" : " in 2020"}`;
     const whereLabel = focused.length === 0 ? "" : focused.length === 1 ? focused[0] : focused.length === 2 ? focused.join(" and ") : focused.slice(0, -1).join(", ") + ", and " + focused[focused.length - 1];
     const where = focused.length ? ` in <b>${whereLabel}</b>` : "";
     const titleFocus = focused.length === 0 ? "" : focused.length <= 2 ? ": " + focused.join(", ") : `: ${focused.length} counties`;
