@@ -441,26 +441,15 @@
   <footer class="article-end">
     <h2>About the data</h2>
     <p>
-      Daily PM2.5 comes from <a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData</a> for ten
-      Bay Area counties. Satellite smoke comes from NOAA’s
-      <a href="https://www.ospo.noaa.gov/products/land/hms.html">Hazard Mapping System</a>, and fire dates come from
-      <a href="https://www.fire.ca.gov/incidents">CalFire</a>. For each county and day, smoke is the thickest satellite smoke area
-      that covers at least 5% of the county. The first chart’s smoke strip shows the thickest smoke over any of the ten
-      counties. A county’s PM2.5 for a day is the average of its reporting monitors. More notes are in
-      <a href="https://github.com/siyagoel/cs448b/blob/main/DATA.md">DATA.md</a>.
+      Daily PM2.5 data for ten Bay Area counties comes from <a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData</a>. Satellite smoke data comes from NOAA’s <a href="https://www.ospo.noaa.gov/products/land/hms.html">Hazard Mapping System</a>, and fire dates come from <a href="https://www.fire.ca.gov/incidents">CalFire</a>. For each county and day, we used the thickest NOAA satellite smoke area that covers at least 5% of the county. The first chart’s smoke strip shows the thickest smoke over any of the ten counties. A county’s PM2.5 for a day is the average of its reporting monitors. More notes are in <a href="https://github.com/siyagoel/cs448b/blob/main/DATA.md">DATA.md</a>.
     </p>
     <p>
-      <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups”
-      level, but at different scales. The first chart counts days when the <em>Bay-wide median</em> crossed it. The
-      county race, the agreement bars and the local-fire comparison count <em>county-days</em> (one county on one day).
-      The five-year comparison counts days when <em>any</em> county crossed it. This is why the same season can show
-      10 high days, 22 days or 117 county-days depending on the chart.
+      <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups” level. The first chart shows when the Bay-wide median (the middle PM2.5 level across the ten Bay Area counties) passed 35 µg/m³. The second, third and fifth charts count county-days (each county’s days counted separately, so one date with 5 unhealthy counties counts as 5) that pass 35 µg/m³. The fourth chart counts the number of days when any county crossed 35 µg/m³.
     </p>
     <p>
-      <b>Date windows.</b> The timeline and county race cover all of 2020. The agreement bars and five-year comparison
-      use the Aug. 1 to Nov. 15 fire season. The local-fire comparison uses Aug. 16 to Oct. 31 by default, when local
-      fires were burning.
+      <b>Date windows.</b> The first and second charts cover all of 2020. The third and fourth charts use the Aug. 1 to Nov. 15 fire season (the fourth also has a full-year option). The fifth chart uses Aug. 16 to Oct. 31 by default, when most local fires were burning, and can switch to the whole year.
     </p>
+
     <h2>Sources</h2>
     <ul class="sources">
       <li><a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData: daily PM2.5 (parameter 88101), 2017–2021</a></li>
