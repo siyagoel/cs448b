@@ -312,7 +312,7 @@
     const base = focused.length ? baseAll.filter((d) => lf.focus.has(d.county)) : baseAll;
     const off = lfStats(base.filter((d) => !d.fire));
     const on = lfStats(base.filter((d) => d.fire));
-    const when = `${HMS_WHEN[lf.minHms]} days${lf.season ? " between Aug 16 and Oct 31" : ""}`;
+    const when = `${HMS_WHEN[lf.minHms]} days${lf.season ? " from Aug. 16 to Oct. 31" : " in 2020"}`;
     const whereLabel = focused.length === 0 ? "" : focused.length === 1 ? focused[0] : focused.length === 2 ? focused.join(" and ") : focused.slice(0, -1).join(", ") + ", and " + focused[focused.length - 1];
     const where = focused.length ? ` in <b>${whereLabel}</b>` : "";
     const titleFocus = focused.length === 0 ? "" : focused.length <= 2 ? ": " + focused.join(", ") : `: ${focused.length} counties`;
@@ -355,8 +355,8 @@
     });
 
     d3.select("#local-sum").html(off.n >= MIN && on.n >= MIN
-      ? `On ${when}${where}, the air was unhealthy <b>${pct(on.share)}</b> of the time when a fire was burning in the county, compared with <b>${pct(off.share)}</b> when there was none` +
-        ` (average PM2.5 <b>${on.mean.toFixed(0)}</b> vs. <b>${off.mean.toFixed(0)}</b> µg/m³).` +
+      ? `On ${when}${where}, the air was unhealthy on <b>${pct(on.share)}</b> of county-days with a fire burning in the county, compared with <b>${pct(off.share)}</b> with no fire. ` +
+        `Average PM2.5 was <b>${on.mean.toFixed(0)}</b> vs. <b>${off.mean.toFixed(0)}</b> µg/m³.` +
         (focused.length ? ` <span style="color:#888">Click counties to add/remove, or “Clear county selection” for all counties.</span>` : "")
       : `Too few ${when}${focused.length ? " in " + whereLabel : ""} to compare (${off.n} without a fire in the county, ${on.n} with one). Try another county, Light smoke, or Whole year.`);
     d3.select("#lf-clear").style("display", focused.length ? null : "none");
@@ -377,12 +377,14 @@
     const dropped = allRows.filter((d) => !d.ok && (d.off.n + d.on.n) > 0);
     if (!dropped.length) d3.select("#local-drop").html("");
     else {
-      const bits = dropped.map((d) => {
-        if (d.off.n < MIN && d.on.n < MIN) return `${d.county} (too few days in both groups)`;
-        if (d.off.n < MIN) return `${d.county} (almost every smoky day had a fire in the county)`;
-        return `${d.county} (almost no smoky days had a fire in the county)`;
-      });
-      d3.select("#local-drop").html(`Not shown: ${bits.join(", ")}. We need at least ${MIN} days in each group for a fair comparison.`);
+      // group the left-out counties by reason, so the note reads as one plain sentence
+      const reason = (d) => (d.off.n < MIN && d.on.n < MIN ? "too few smoky days to compare"
+        : d.off.n < MIN ? "almost every smoky day had a fire in the county"
+        : "almost no smoky days had a fire in the county");
+      const groups = d3.groups(dropped, reason);
+      const list = (arr) => arr.length === 1 ? arr[0] : arr.length === 2 ? arr.join(" and ") : arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1];
+      const parts = groups.map(([why, ds]) => `${list(ds.map((d) => d.county))} (${why})`);
+      d3.select("#local-drop").html(`Not shown: ${list(parts)}. A county needs at least ${MIN} smoky days in each group to compare fairly.`);
     }
 
     const sm = { top: 8, right: 64, bottom: 44, left: 100 };

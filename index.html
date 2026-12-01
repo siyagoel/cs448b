@@ -404,9 +404,9 @@
       <div class="chart-block">
         <h3>On smoky days, how often was the air unhealthy, with and without a fire in the county?</h3>
         <ul class="hint-list">
-          <li><b>Top bars:</b> out of all smoky county-days (one county on one day), the share with unhealthy air (35 µg/m³ or more). Gray is days with no fire in the county. Teal is days with a fire burning in the county, the same color as the fires on the timeline.</li>
-          <li><b>County rows:</b> the same comparison for each county. The number on the right is the gap in percentage points.</li>
-          <li><b>Try it:</b> click counties to focus the top bars on them. Change how thick the smoke must be, or switch between peak season (Aug. 16 to Oct. 31) and the whole year.</li>
+          <li><b>Top bars:</b> only days with smoke in the sky are counted. Each bar shows the percent of those county-days that had unhealthy air (35 µg/m³ or more). The gray bar is days with no fire burning in the county. The teal bar is days with a fire burning in the county, the same teal as the fires on the timeline.</li>
+          <li><b>County rows:</b> the same comparison for each county. The number on the right is how many percentage points higher the teal bar is than the gray bar. For example, +30 pts for Santa Cruz means about 37% vs. 7%.</li>
+          <li><b>Try it:</b> click a county to focus the top bars on it (you can pick more than one). Use the slider to require thicker smoke, or switch between peak season (Aug. 16 to Oct. 31) and the whole year.</li>
         </ul>
         <div class="seg">
           <span class="grp" id="lf-hms"><span>Smoke must be at least</span>
@@ -425,7 +425,7 @@
         <div class="legend" id="legend-local"></div>
         <div id="v-local-counties"></div>
         <p class="caveat" id="local-drop" style="margin-top:8px"></p>
-        <p class="caveat">Fires in the county mostly happened during peak season, so timing and distance are mixed together here. “Fire in the county” means a CalFire fire was burning somewhere in the county, not necessarily next to a monitor.</p>
+        <p class="caveat">Most fires in these counties burned during peak season, so this comparison can’t fully separate the effect of timing from the effect of a fire being nearby. “Fire in the county” means a CalFire fire was burning somewhere in the county, not necessarily near an air monitor.</p>
       </div>
     </div>
     <div class="prose">
@@ -474,9 +474,9 @@
     <p>Code and data: <a href="https://github.com/siyagoel/cs448b">github.com/siyagoel/cs448b</a></p>
   </footer>
 
-  <script src="js/shared.js?v=clear8"></script>
-  <script src="js/timeline.js?v=clear8"></script>
-  <script src="js/part3.js?v=clear8"></script>
-  <script src="js/part4.js?v=clear8"></script>
+  <script src="js/shared.js?v=clear9"></script>
+  <script src="js/timeline.js?v=clear9"></script>
+  <script src="js/part3.js?v=clear9"></script>
+  <script src="js/part4.js?v=clear9"></script>
 </body>
 </html>
