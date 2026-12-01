@@ -390,12 +390,9 @@
     const sm = { top: 8, right: 64, bottom: 44, left: 100 };
     const rowH = 36;
     const { g: sg, iw: siw } = mk("#v-local-counties", sm.top + Math.max(rows.length, 1) * rowH + sm.bottom, sm);
-    if (rows.length < 3) {
-      // too few counties to compare: say so rather than drawing a one- or two-row chart
+    if (!rows.length) {
       sg.append("text").attr("x", 0).attr("y", 20).attr("font-size", 13).attr("font-family", FONT).attr("fill", "#888")
-        .text(rows.length
-          ? `Only ${rows.length} ${rows.length === 1 ? "county has" : "counties have"} enough days in both groups at this setting. That is too few for a county comparison. Try Light or Medium smoke.`
-          : "No county has enough smoke days in both groups for this filter.");
+        .text("No county has enough smoke days in both groups for this filter.");
       return;
     }
     const xShare = d3.scaleLinear().domain([0, Math.max(0.4, d3.max(rows, (d) => Math.max(d.off.share, d.on.share)) * 1.15)]).range([0, siw]);
