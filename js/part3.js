@@ -49,16 +49,15 @@
 
   // ---------- summary + chrome ----------
   function summary() {
-    // same period as the map and bars (Aug. 1 to Nov. 15), so every number in this chart covers one window
-    const c = { agree: 0, smokeOnly: 0, pmOnly: 0, neither: 0 };
-    rows.forEach((d) => { if (d.date >= SEASON[0] && d.date <= SEASON[1]) c[catOf(d)]++; });
+    // whole-year totals (Jan. to Dec. 2020), the same basis as the numbers in the article text
+    const c = counts();
     const smoke = c.agree + c.smokeOnly, high = c.agree + c.pmOnly;
     const pct = d3.format(".0%");
     d3.select("#p3-thr").text(S.thr);
     d3.select("#p3-sum").html(
       high === 0
         ? `No county-day reaches ${S.thr} µg/m³.`
-        : `Aug. 1 to Nov. 15: ${c.agree === high ? "<b>every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
+        : `For the whole year (Jan. to Dec. 2020): ${c.agree === high ? "<b>every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
           `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`
     );
   }
