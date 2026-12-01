@@ -227,6 +227,13 @@
           <li><b>Teal bars:</b> each bar is one CalFire fire, running from the day it started to the day it ended, labeled with how many acres it burned. Dark teal fires burned inside Bay Area counties. Light teal fires burned outside the Bay Area and only sent smoke here.</li>
           <li><b>Try it:</b> click a day to see its numbers in the “Selected day” bar at the top of the screen, drag across the chart to zoom in, or click a fire to focus on it.</li>
         </ul>
+        <div class="seg" id="tl-zoom">
+          <div class="grp">
+            <span>View</span>
+            <button type="button" data-z="year" class="on">Full year</button>
+            <button type="button" data-z="season">Fire season (Aug 1 – Nov 15)</button>
+          </div>
+        </div>
         <div class="legend" id="legend-hms"></div>
         <div id="v-lanes"></div>
       </div>
@@ -463,9 +470,9 @@
     <p>Code and data: <a href="https://github.com/siyagoel/cs448b">github.com/siyagoel/cs448b</a></p>
   </footer>
 
-  <script src="js/shared.js?v=clear9"></script>
-  <script src="js/timeline.js?v=clear9"></script>
-  <script src="js/part3.js?v=clear9"></script>
-  <script src="js/part4.js?v=clear9"></script>
+  <script src="js/shared.js?v=zoom3"></script>
+  <script src="js/timeline.js?v=zoom3"></script>
+  <script src="js/part3.js?v=zoom3"></script>
+  <script src="js/part4.js?v=zoom3"></script>
 </body>
 </html>

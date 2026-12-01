@@ -60,6 +60,8 @@
   });
 
   const S = { range: YEAR.slice(), date: DEFAULT_DATE, fire: null, cmp: new Set() };
+  // "Fire season" zoom, same window as the section 3 and 4 charts
+  const SEASON_RANGE = [new Date(2020, 7, 1), new Date(2020, 10, 15)];
   ["SCU", "LNU", "CZU", "Creek Fire", "Glass Fire"].forEach((s) => {
     const f = fires.find((x) => x.short === s);
     if (f) S.cmp.add(f.id);
@@ -121,6 +123,8 @@
     d3.select("#sb-fire").text(S.fire ? S.fire.short : "none");
     const full = +S.range[0] === +YEAR[0] && +S.range[1] === +YEAR[1];
     d3.select("#sb-range").text(full ? "full year" : `${fmt(S.range[0])} – ${fmt(S.range[1])}`);
+    const isSeason = +S.range[0] === +SEASON_RANGE[0] && +S.range[1] === +SEASON_RANGE[1];
+    d3.selectAll("#tl-zoom button").classed("on", function () { return this.dataset.z === (full ? "year" : isSeason ? "season" : ""); });
     d3.select("#tm-slider").property("value", d3.timeDay.count(YEAR[0], S.date));
     d3.select("#tm-label").text(fmtL(S.date));
     window.dispatchEvent(new CustomEvent("tl-date", { detail: S.date }));
@@ -167,13 +171,18 @@
       const px = x(d), py = y(r.median);
       const lx = side === "left" ? px - 14 : px + 14;
       const ly = Math.min(pmH - 30, Math.max(12, y(labelY)));
-      ann.append("path").attr("d", `M${px},${py}L${lx + (side === "left" ? 4 : -4)},${ly - 4}`)
-        .attr("stroke", "#444").attr("stroke-width", 0.8).attr("fill", "none");
+      const leader = ann.append("path").attr("stroke", "#444").attr("stroke-width", 0.8).attr("fill", "none");
       ann.append("circle").attr("cx", px).attr("cy", py).attr("r", 5).attr("fill", dotFill).attr("stroke", "#222").attr("stroke-width", 1.2);
       const t = ann.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", side === "left" ? "end" : "start")
         .attr("stroke", "rgba(255,252,248,.92)").attr("stroke-width", 3).attr("paint-order", "stroke");
       lines.forEach((line, i) => t.append("tspan").attr("x", lx).attr("dy", i ? 13 : 0)
         .attr("font-weight", i ? 400 : 600).attr("fill", i ? "#444" : "#111").text(line));
+      // keep the label on its side, but nudge it inward if it would run past the chart edge (e.g. when zoomed in)
+      const bb = t.node().getBBox();
+      const shift = bb.x < 0 ? -bb.x + 2 : bb.x + bb.width > iw ? iw - (bb.x + bb.width) - 2 : 0;
+      if (shift) t.attr("transform", `translate(${shift},0)`);
+      const endX = lx + shift + (side === "left" ? 4 : -4);
+      leader.attr("d", `M${px},${py}L${endX},${ly - 4}`);
     };
     annotate("2020-09-09", ["Sept. 9: orange sky", "heavy smoke in the sky,", "Bay median only 28"], "left", 95, "#c45c26");
     annotate("2020-09-11", ["Sept. 11: the real peak", "Bay median 130"], "right", 128, "#c45c26");
@@ -205,14 +214,17 @@
         .on("mouseleave", () => FP.hideTip())
         .on("click", () => focusFire(f));
       const label = `${f.short} · ${fmtAcres(f.acres)} acres`;
-      const inside = w > 120;
-      plot.append("text").attr("x", inside ? x0 + 5 : Math.min(iw - 4, x1 + 5)).attr("y", ly + laneH - 8)
+      if (f.end < S.range[0] || f.start > S.range[1]) return; // fire is outside the zoomed range: no label
+      const vx0 = Math.max(0, x0), vx1 = Math.min(iw, x1); // visible part of the bar
+      const inside = vx1 - vx0 > 120;
+      plot.append("text").attr("x", inside ? vx0 + 5 : Math.min(iw - 4, vx1 + 5)).attr("y", ly + laneH - 8)
         .attr("text-anchor", !inside && x1 + 5 > iw - 4 ? "end" : "start")
         .attr("font-size", 10).attr("font-family", FONT).attr("pointer-events", "none")
         .attr("fill", inside && f.bayHit ? "#fff" : "#1f2937").text(label);
     });
 
-    g.append("g").attr("class", "axis").attr("transform", `translate(0,${bodyH})`).call(d3.axisBottom(x).ticks(8));
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${bodyH})`)
+      .call(d3.axisBottom(x).ticks(Math.max(4, Math.min(10, Math.floor(iw / 85)))));
     g.append("text").attr("x", iw / 2).attr("y", bodyH + 36).attr("text-anchor", "middle").attr("font-size", 11).attr("font-family", FONT).attr("fill", "#555").text("Date (2020)");
     // row labels for the smoke strip and the fire bars
     g.append("text").attr("x", -6).attr("y", pmH + gap + hmsH - 2).attr("text-anchor", "end")
@@ -635,6 +647,12 @@
     lh.append("span").html(`<i style="background:${FIRE};opacity:.9"></i>Inside the Bay Area`);
     lh.append("span").html(`<i style="background:${FIRE};opacity:.35"></i>Outside the Bay Area`);
   }
+
+  d3.selectAll("#tl-zoom button").on("click", function () {
+    S.range = this.dataset.z === "season" ? SEASON_RANGE.slice() : YEAR.slice();
+    S.fire = null;
+    redrawAll();
+  });
 
   d3.select("#sb-reset").on("click", () => {
     S.range = YEAR.slice();
