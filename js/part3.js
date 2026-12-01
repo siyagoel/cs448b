@@ -58,7 +58,7 @@
     d3.select("#p3-sum").html(
       high === 0
         ? `No county-day reaches ${S.thr} µg/m³.`
-        : `Aug. 1 to Nov. 15: ${c.agree === high ? "<b>every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
+        : `${c.agree === high ? "<b>Every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
           `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`
     );
   }
