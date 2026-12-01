@@ -357,7 +357,6 @@
     d3.select("#local-sum").html(off.n >= MIN && on.n >= MIN
       ? `On ${when}${where}, the air was unhealthy <b>${pct(on.share)}</b> of the time when a fire was burning in the county, compared with <b>${pct(off.share)}</b> when there was none` +
         ` (average PM2.5 <b>${on.mean.toFixed(0)}</b> vs. <b>${off.mean.toFixed(0)}</b> µg/m³).` +
-        (off.n < 100 ? ` <span style="color:#8a3b12">Small sample: only ${off.n} county-days had no fire in the county, so treat this gap as a hint.</span>` : "") +
         (focused.length ? ` <span style="color:#888">Click counties to add/remove, or “Clear county selection” for all counties.</span>` : "")
       : `Too few ${when}${focused.length ? " in " + whereLabel : ""} to compare (${off.n} without a fire in the county, ${on.n} with one). Try another county, Light smoke, or Whole year.`);
     d3.select("#lf-clear").style("display", focused.length ? null : "none");
