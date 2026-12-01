@@ -1,6 +1,6 @@
 # When Smoke Moves In
 
-**Wildfire Smoke in the Sky Doesn't Always Mean Unhealthy Air:** the Bay Area's 2020 fire season, from satellites and from the ground.
+**Wildfire Smoke in the Sky Doesn't Always Mean Bad Air:** the Bay Area's 2020 fire season, from satellites and from the ground.
 
 An interactive explainer for CS 448B (Fall 2026) by Siya Goel, Rubina Shrestha and Zaid Akthar.
 
