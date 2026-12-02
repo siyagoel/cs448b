@@ -57,9 +57,8 @@
     const [lo, hi] = WINDOWS[L.winKey];
     calDays = d3.timeDay.range(lo, d3.timeDay.offset(hi, 1));
     const slider = document.getElementById("yr-slider");
-    slider.max = Math.max(0, calDays.length - 1);
     L.idx = calDays.length - 1;
-    slider.value = L.idx;
+    if (slider) { slider.max = Math.max(0, calDays.length - 1); slider.value = L.idx; }
   }
 
   function dayAt(y, cal) {
@@ -129,8 +128,7 @@
         (tAny.year === 2020
           ? `From Aug. 1 to Nov. 15, 2020 had the most days with unhealthy air somewhere in the Bay (<b>${s20.nAny}</b>). `
           : `From Aug. 1 to Nov. 15, ${tAny.year} had the most days with unhealthy air somewhere in the Bay (<b>${tAny.nAny}</b>). 2020 had ${s20.nAny}. `) +
-        `The worst single day in this window was in ${tPeak.year} (<b>${day(tPeak)}</b>). ` +
-        `Press <b>Play</b> from the start to watch 2020 pull ahead week by week, then click Full year to see 2018’s late peak.`);
+        `The worst single day in this window was in ${tPeak.year} (<b>${day(tPeak)}</b>).`);
     } else {
       d3.select("#years-sum").html(
         `Through <b>${fmtS(cal)}</b>: ` +
@@ -149,7 +147,8 @@
 
   function setIdx(i, fromPlay) {
     L.idx = Math.max(0, Math.min(calDays.length - 1, i));
-    document.getElementById("yr-slider").value = L.idx;
+    const sl = document.getElementById("yr-slider");
+    if (sl) sl.value = L.idx;
     d3.select("#yr-label").text(fmtS(calDays[L.idx]));
     updateLapse(fromPlay);
   }
@@ -197,8 +196,7 @@
             FP.showTip(event, `<b>${fmtL(real)}</b><br>Bay median PM2.5: ${!d || d.median == null ? "no data" : d.median.toFixed(1) + " µg/m³"}` +
               (d && d.max >= 35 ? `<br><span style="opacity:.75">at least one county had unhealthy air</span>` : ""));
           })
-          .on("mouseleave", () => FP.hideTip())
-          .on("click", () => { stopPlay(); setIdx(k); });
+          .on("mouseleave", () => FP.hideTip());
       });
       if (leading) {
         row.append("rect").attr("x", -1).attr("y", 1).attr("width", iw + 2).attr("height", rowH - 4)
@@ -211,17 +209,13 @@
         .text(peakLab)
         .on("mousemove", (event) => {
           if (!s.peak) return;
-          FP.showTip(event, `<b>${y}</b><br>Worst day so far (Bay median)<br>${fmtS(s.peak.date)} · ${s.peak.median.toFixed(1)} µg/m³`);
+          FP.showTip(event, `<b>${y}</b><br>Worst day (Bay median)<br>${fmtS(s.peak.date)} · ${s.peak.median.toFixed(1)} µg/m³`);
         })
         .on("mouseleave", () => FP.hideTip());
     });
     g.append("text").attr("x", iw + 8).attr("y", -4).attr("font-size", 10).attr("font-family", FONT).attr("fill", "#666")
-      .text("Worst day so far");
+      .text("Worst day");
 
-    // playhead
-    const px = x(playCal) + cw / 2;
-    g.append("line").attr("x1", px).attr("x2", px).attr("y1", 0).attr("y2", ih)
-      .attr("stroke", "#111").attr("stroke-width", 1.5).attr("pointer-events", "none");
 
     const span = calDays.length;
     const ax = d3.axisBottom(x);

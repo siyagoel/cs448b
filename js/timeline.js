@@ -59,9 +59,9 @@
     cum.set(c, arr);
   });
 
-  const S = { range: YEAR.slice(), date: DEFAULT_DATE, fire: null, cmp: new Set() };
-  // "Fire season" zoom, same window as the section 3 and 4 charts
+  // Every chart uses the same Aug. 1 to Nov. 15 fire-season window
   const SEASON_RANGE = [new Date(2020, 7, 1), new Date(2020, 10, 15)];
+  const S = { range: SEASON_RANGE.slice(), date: DEFAULT_DATE, fire: null, cmp: new Set() };
   ["SCU", "LNU", "CZU", "Creek Fire", "Glass Fire"].forEach((s) => {
     const f = fires.find((x) => x.short === s);
     if (f) S.cmp.add(f.id);
@@ -95,12 +95,12 @@
   function focusFire(f) {
     if (S.fire && S.fire.id === f.id) {
       S.fire = null;
-      S.range = YEAR.slice();
+      S.range = SEASON_RANGE.slice();
     } else {
       S.fire = f;
       S.range = [
-        d3.max([YEAR[0], d3.timeDay.offset(f.start, -7)]),
-        d3.min([YEAR[1], d3.timeDay.offset(f.end, 7)])
+        d3.max([SEASON_RANGE[0], d3.timeDay.offset(f.start, -7)]),
+        d3.min([SEASON_RANGE[1], d3.timeDay.offset(f.end, 7)])
       ];
     }
     redrawAll();
@@ -121,10 +121,8 @@
     d3.select("#sb-hms").text(r ? densLabel[r.hms] : "—");
     d3.select("#sb-fires").text(activeFires(S.date).map((f) => f.short).join(", ") || "none");
     d3.select("#sb-fire").text(S.fire ? S.fire.short : "none");
-    const full = +S.range[0] === +YEAR[0] && +S.range[1] === +YEAR[1];
-    d3.select("#sb-range").text(full ? "full year" : `${fmt(S.range[0])} – ${fmt(S.range[1])}`);
     const isSeason = +S.range[0] === +SEASON_RANGE[0] && +S.range[1] === +SEASON_RANGE[1];
-    d3.selectAll("#tl-zoom button").classed("on", function () { return this.dataset.z === (full ? "year" : isSeason ? "season" : ""); });
+    d3.select("#sb-range").text(isSeason ? "Aug 1 – Nov 15" : `${fmt(S.range[0])} – ${fmt(S.range[1])}`);
     d3.select("#tm-slider").property("value", d3.timeDay.count(YEAR[0], S.date));
     d3.select("#tm-label").text(fmtL(S.date));
     window.dispatchEvent(new CustomEvent("tl-date", { detail: S.date }));
@@ -550,15 +548,18 @@
     const m = { top: 8, right: 170, bottom: 50, left: 100 };
     const H = m.top + counties.length * rowH + m.bottom;
     const { g, iw } = mk("#v-race", H, m);
-    const maxFinal = d3.max(counties, (c) => cum.get(c)[nDays - 1].e);
+    // totals over the fixed Aug. 1 to Nov. 15 window (no animation)
+    const i0 = d3.timeDay.count(YEAR[0], SEASON_RANGE[0]), i1 = d3.timeDay.count(YEAR[0], SEASON_RANGE[1]);
+    const tot = new Map(counties.map((c) => { const a = cum.get(c), b = i0 > 0 ? a[i0 - 1] : { e: 0, s: 0 }; return [c, { e: a[i1].e - b.e, s: a[i1].s - b.s }]; }));
+    const maxFinal = d3.max(counties, (c) => tot.get(c).e);
     const x = d3.scaleLinear().domain([0, maxFinal]).range([0, iw]);
     const y = d3.scaleBand().domain(counties).range([0, counties.length * rowH]).padding(0.18);
     let rank = new Map(counties.map((c, i) => [c, i + 1]));
     const axY = counties.length * rowH;
     g.append("g").attr("class", "axis").attr("transform", `translate(0,${axY})`)
-      .call(d3.axisBottom(x).ticks(5).tickFormat(d3.format(",")));
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.min(5, Math.floor(iw / 70)))).tickFormat(d3.format(",")));
     g.append("text").attr("x", iw / 2).attr("y", axY + 38).attr("text-anchor", "middle").attr("font-size", 11).attr("font-family", FONT).attr("fill", "#555")
-      .text("Total pollution above background so far (µg/m³ added up over days)");
+      .text("PM2.5 above 12 µg/m³, added up over Aug. 1 to Nov. 15");
 
     // full-width transparent rows make the whole line clickable, not just the bar
     const hits = g.selectAll("rect.hit").data(counties, (c) => c).join("rect").attr("class", "hit")
@@ -570,8 +571,8 @@
       .style("cursor", "pointer")
       .on("click", (event, c) => FP.toggleCounty(c))
       .on("mousemove", (event, c) => {
-        const o = cum.get(c)[d3.timeDay.count(YEAR[0], S.date)];
-        FP.showTip(event, `<b>${c}</b> · #${rank.get(c)} of ${counties.length}<br>Total above background: ${d3.format(",")(Math.round(o.e))}<br>Unhealthy days (35+): ${o.s}<br><span style="opacity:.7">Click to ${FP.sel.has(c) ? "unfollow" : "follow"}</span>`);
+        const o = tot.get(c);
+        FP.showTip(event, `<b>${c}</b> · #${rank.get(c)} of ${counties.length}<br>Total above background: ${d3.format(",")(Math.round(o.e))}<br>Unhealthy days (35+): ${o.s}<br><span style="opacity:.7">Click to ${FP.sel.has(c) ? "remove highlight" : "highlight"}</span>`);
       })
       .on("mouseleave", () => FP.hideTip());
     const names = g.selectAll("text.n").data(counties, (c) => c).join("text").attr("class", "n")
@@ -586,9 +587,8 @@
     const czu = g.append("text").attr("font-size", 10).attr("font-family", FONT).attr("font-style", "italic")
       .attr("fill", "#222").style("pointer-events", "none").text("CZU fire ignites in the county Aug. 16");
 
-    let lastIdx = d3.timeDay.count(YEAR[0], S.date);
     const valText = (c) => {
-      const o = cum.get(c)[lastIdx];
+      const o = tot.get(c);
       return `${FP.sel.has(c) ? "#" + rank.get(c) + " · " : ""}${d3.format(",")(Math.round(o.e))} · ${o.s} unhealthy ${o.s === 1 ? "day" : "days"}`;
     };
     racePaint = () => {
@@ -602,23 +602,16 @@
     };
     racePaint();
 
-    reg.set("c6", (d) => {
-      const idx = d3.timeDay.count(YEAR[0], d);
-      lastIdx = idx;
-      const order = counties.slice().sort((a, b) => cum.get(b)[idx].e - cum.get(a)[idx].e);
-      rank = new Map(order.map((c, i) => [c, i + 1]));
-      y.domain(order);
-      const t = d3.transition().duration(tmTimer ? 90 : 250).ease(d3.easeLinear);
-      hits.transition(t).attr("y", (c) => y(c) - (y.step() - y.bandwidth()) / 2);
-      bars.transition(t).attr("y", (c) => y(c)).attr("width", (c) => x(cum.get(c)[idx].e));
-      names.transition(t).attr("y", (c) => y(c) + y.bandwidth() / 2 + 4);
-      vals.transition(t).attr("y", (c) => y(c) + y.bandwidth() / 2 + 4)
-        .attr("x", (c) => x(cum.get(c)[idx].e) + 6);
-      vals.text(valText);
-      const showCzu = d >= CZU_START && x(cum.get("Santa Cruz")[idx].e) > 230;
-      czu.style("display", showCzu ? null : "none")
-        .transition(t).attr("x", 8).attr("y", y("Santa Cruz") + y.bandwidth() / 2 + 4);
-    });
+    // static layout: sort once by the window totals
+    const order = counties.slice().sort((a, b) => tot.get(b).e - tot.get(a).e);
+    rank = new Map(order.map((c, i) => [c, i + 1]));
+    y.domain(order);
+    hits.attr("y", (c) => y(c) - (y.step() - y.bandwidth()) / 2);
+    bars.attr("y", (c) => y(c)).transition().duration(500).attr("width", (c) => x(tot.get(c).e));
+    names.attr("y", (c) => y(c) + y.bandwidth() / 2 + 4);
+    vals.attr("y", (c) => y(c) + y.bandwidth() / 2 + 4).attr("x", (c) => x(tot.get(c).e) + 6).text(valText);
+    czu.style("display", x(tot.get("Santa Cruz").e) > 230 ? null : "none")
+      .attr("x", 8).attr("y", y("Santa Cruz") + y.bandwidth() / 2 + 4);
   }
   FP.onCounties(() => { if (racePaint) racePaint(); });
   d3.select("#race-clear").on("click", () => FP.clearCounties());
@@ -648,14 +641,8 @@
     lh.append("span").html(`<i style="background:${FIRE};opacity:.35"></i>Outside the Bay Area`);
   }
 
-  d3.selectAll("#tl-zoom button").on("click", function () {
-    S.range = this.dataset.z === "season" ? SEASON_RANGE.slice() : YEAR.slice();
-    S.fire = null;
-    redrawAll();
-  });
-
   d3.select("#sb-reset").on("click", () => {
-    S.range = YEAR.slice();
+    S.range = SEASON_RANGE.slice();
     S.fire = null;
     S.date = DEFAULT_DATE;
     redrawAll();

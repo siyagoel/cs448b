@@ -222,7 +222,7 @@
       <span><span class="muted">Satellite smoke</span> <b id="sb-hms">—</b></span>
       <span><span class="muted">Active fires</span> <b id="sb-fires">—</b></span>
       <span><span class="muted">Focused fire</span> <b id="sb-fire">none</b></span>
-      <span><span class="muted">Zoom</span> <b id="sb-range">full year</b></span>
+      <span><span class="muted">Zoom</span> <b id="sb-range">Aug 1 – Nov 15</b></span>
       <button type="button" id="sb-reset">Reset</button>
     </div>
   </div>
@@ -242,13 +242,6 @@
           <li><b>How to read:</b> The orange line is the Bay Area’s median PM2.5, and it turns dark red above the 35 µg/m³ unhealthy line. The gray strip is satellite smoke (darker means thicker), and the teal bars are fires (dark teal burned inside the Bay Area).</li>
           <li><b>Try it:</b> click a day to see its numbers in the bar at the top, drag across the chart to zoom in, or click a fire to focus on it.</li>
         </ul>
-        <div class="seg" id="tl-zoom">
-          <div class="grp">
-            <span>View</span>
-            <button type="button" data-z="year" class="on">Full year</button>
-            <button type="button" data-z="season">August 1 – November 15</button>
-          </div>
-        </div>
         <div class="legend" id="legend-hms"></div>
         <div id="v-lanes"></div>
       </div>
@@ -273,7 +266,7 @@
         In the next chart, each bar next to the map splits one county’s days from Aug. 1 to Nov. 15 into three groups. Purple is days with both smoke in the sky and unhealthy air. Dark gray is days with smoke, but the air was not unhealthy. The pale part is days with no smoke and no unhealthy air. We use this window (Aug. 1 to Nov. 15) because it covers every day that had both smoke and high PM2.5 levels.
       </p>
       <p>
-        The map asks a different question which is out of the days with smoke over a county, what percentage had unhealthy air? The darker the purple, the higher the percentage. We look at each county separately because each one had a different amount of smoke in the sky. For example, during this period, Santa Clara had smoke on 77 days but Marin had smoke on only 62. Press Play and watch which counties get darker on the map and when the purple grows in the bars.
+        The map asks a different question which is out of the days with smoke over a county, what percentage had unhealthy air? The darker the purple, the higher the percentage. We look at each county separately because each one had a different amount of smoke in the sky. For example, during this period, Santa Clara had smoke on 77 days but Marin had smoke on only 62. Click a county on the map or the bars to highlight it in both.
       </p>
       <p class="note">
         You can also change what counts as “high” PM2.5 and how thick the smoke has to be. No matter the controls, the pattern is usually the same. Most days with smoke in the sky do not have unhealthy air. On the other hand, days with unhealthy air almost always have smoke in the sky. The exceptions show up when you look only at heavy smoke (and occasionally medium smoke), and they are shown in orange.
@@ -301,15 +294,9 @@
         <h3>Most smoky days did not have unhealthy air</h3>
         <ul class="hint-list">
           <li><b>How to read:</b> On the map, darker purple means a larger share of that county’s smoky days had unhealthy air. Each bar splits one county’s days into purple (smoke and unhealthy air), gray (smoke only), pale (neither) and orange (unhealthy air, no smoke).</li>
-          <li><b>Try it:</b> press Play, or change the unhealthy level and smoke thickness above the chart. Click a county to highlight it on both.</li>
+          <li><b>Try it:</b> change the unhealthy level and smoke thickness above the chart, and click a county to highlight it on both.</li>
         </ul>
         <p class="summary" id="p3-sum"></p>
-        <div class="tm-controls">
-          <button type="button" id="p3-bars-play">Play</button>
-          <input type="range" id="p3-bars-slider" min="0" max="100" value="100" />
-          <span id="p3-bars-date">—</span>
-          <span class="muted">Showing Aug. 1 through this date</span>
-        </div>
         <div class="legend" id="legend-bars"></div>
         <div class="p3-grid">
           <div id="v-county-map"></div>
@@ -323,7 +310,7 @@
         Smoke and unhealthy air showed up together in only short stretches of time. With the chart’s default settings and with each county’s smoky days counted separately, only <strong>17%</strong> of those county-days had unhealthy air. Those <strong>117</strong> county-days fell on just <strong>22</strong> of the 107 days from Aug. 1 to Nov. 15. This chart also shows that every county-day that crossed 35 µg/m³ in PM2.5 had smoke in the sky. However, the gray part of every county’s bar is much larger than the purple part. Thus, <strong>smoke on a satellite map may be a sign to check an air monitor, but it is not proof that the air outside is unhealthy.</strong>
       </p>
       <p>
-        Agreement also depended on the county. With the level set to 35 µg/m³, about 23% of Santa Cruz’s smoke days had unhealthy air, compared with 11% for Sonoma. The bars and map also show that some counties had much more exposure to unhealthy air than others. Thus, in the next chart we look at how much extra pollution each county breathed over the year.
+        Agreement also depended on the county. With the level set to 35 µg/m³, about 23% of Santa Cruz’s smoke days had unhealthy air, compared with 11% for Sonoma. The bars and map also show that some counties had much more exposure to unhealthy air than others. Thus, in the next chart we look at how much extra pollution each county breathed from Aug. 1 to Nov. 15.
       </p>
     </div>
   </section>
@@ -336,23 +323,20 @@
         Big PM2.5 spikes, as shown in the first chart, are harmful and often make the news, but exposure to unhealthy air also adds up over time. EPA says that the health effects of smoke depend not only on how much of it you breathe in but also on how long (<a href="https://www.epa.gov/wildfires/wildfire-smoke-and-health">EPA</a>). A 2025 Harvard-led study also found that <strong>three months</strong> of exposure to wildfire smoke pollution was linked to a higher risk of hospital visits for most heart and lung diseases (<a href="https://hsph.harvard.edu/news/cardiorespiratory-effects-of-wildfire-smoke-particles-can-persist-for-months-even-after-a-fire-has-ended">Harvard Chan School</a>).
       </p>
       <p>
-        In the chart below, each bar adds up the PM2.5 pollution above the typical baseline of 12 µg/m³. For example, a day at 40 µg/m³ adds 28 to the total, while a day at or below 12 adds nothing. Longer bars mean more total excess pollution over the year. The label also counts how many days the county’s air was unhealthy (35 µg/m³ or more).
+        In the chart below, each bar adds up the PM2.5 pollution above the typical baseline of 12 µg/m³. For example, a day at 40 µg/m³ adds 28 to the total, while a day at or below 12 adds nothing. Longer bars mean more total excess pollution from Aug. 1 to Nov. 15. The label also counts how many days the county’s air was unhealthy (35 µg/m³ or more).
       </p>
       <p>
-        Press Play and watch when the counties pull apart. It happens in late August and mid-September, the same weeks that stood out on the timeline. Click on a county, or two counties to compare, and follow how it changes over time.
+        Click on a county, or two counties to compare.
       </p>
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
         <h3>Santa Cruz breathed far more smoke pollution than any other county</h3>
         <ul class="hint-list">
-          <li><b>How to read:</b> each bar adds up a county’s PM2.5 above a normal smoke-free level of 12 µg/m³, so a longer bar means more smoke breathed. The label also counts the county’s unhealthy days.</li>
-          <li><b>Try it:</b> press Play year or drag the slider, and click a county to highlight it.</li>
+          <li><b>How to read:</b> each bar adds up a county’s PM2.5 above a normal smoke-free level of 12 µg/m³ from Aug. 1 to Nov. 15, so a longer bar means more smoke breathed. The label also counts the county’s unhealthy days.</li>
+          <li><b>Try it:</b> click a county to highlight it, or click two to compare them.</li>
         </ul>
         <div class="tm-controls">
-          <button type="button" id="tm-play">Play year</button>
-          <input type="range" id="tm-slider" min="0" max="365" value="254" />
-          <span id="tm-label" style="min-width:110px"></span>
           <button type="button" id="race-clear" style="display:none">Clear counties</button>
         </div>
         <div id="v-race"></div>
@@ -384,16 +368,12 @@
         <h3>On smoky days, unhealthy air was about four times as common with a fire in the county</h3>
         <ul class="hint-list">
           <li><b>How to read:</b> the top bars show the share of smoky days with unhealthy air, with no fire in the county (gray) and with one (teal). The county rows show the same comparison for each county.</li>
-          <li><b>Try it:</b> click counties to focus on them, use the slider to require thicker smoke, or switch to the whole year.</li>
+          <li><b>Try it:</b> click counties to focus on them, or use the slider to require thicker smoke.</li>
         </ul>
         <div class="seg">
           <span class="grp" id="lf-hms"><span>Smoke must be at least</span>
             <input type="range" id="lf-hms-range" min="1" max="3" step="1" value="1" style="width:140px;margin:0 8px" />
             <b id="lf-hms-label">Light</b>
-          </span>
-          <span class="grp" id="lf-season"><span>Period</span>
-            <button type="button" data-v="year">Whole year</button>
-            <button type="button" data-v="season" class="on">Aug 1 – Nov 15</button>
           </span>
           <button type="button" id="lf-clear" style="display:none">Clear county selection</button>
         </div>
@@ -418,10 +398,10 @@
     <div class="prose">
       <h2>2020 Was Not Only Bad. It Stayed Bad.</h2>
       <p>
-        Finally, we look at how 2020 compares to other recent fire seasons. To analyze this, we compared years to see how long unhealthy air lasted. Press Play to compare 2017 to 2021 over Aug. 1 to Nov. 15, then click Full year to see the whole year.
+        Finally, we look at how 2020 compares to other recent fire seasons. To analyze this, we compared years to see how long unhealthy air lasted. We compare 2017 to 2021 over the same Aug. 1 to Nov. 15 window.
       </p>
       <p>
-        In 2018, there was a long period of unhealthy air from Nov. 8 to Nov. 21, when smoke from the Camp Fire reached the Bay Area. What makes 2020 different is how much unhealthy air it had overall. 2020 had more days with any county at or above unhealthy levels of PM2.5 (35 µg/m³ or more) than any other year. This unhealthy air also came in three waves over about six weeks, instead of one stretch.
+        In 2018, smoke from the Camp Fire brought unhealthy air to the Bay Area starting Nov. 8, near the end of this window. What makes 2020 different is how much unhealthy air it had overall. 2020 had more days with any county at or above unhealthy levels of PM2.5 (35 µg/m³ or more) than any other year. This unhealthy air also came in three waves over about six weeks, instead of one stretch.
       </p>
     </div>
     <div class="chart-wrap">
@@ -429,23 +409,11 @@
         <h3>2020 had more days with unhealthy air than any year from 2017 to 2021</h3>
         <ul class="hint-list">
           <li><b>How to read:</b> each row is one year, and darker red stripes mean worse air that day. The red bars below count the days when any county had unhealthy air.</li>
-          <li><b>Try it:</b> press Play to watch the years fill in, or click Full year to include November fires like 2018’s Camp Fire.</li>
+          <li><b>Try it:</b> hover over any day to see its PM2.5 level, or hover over a year’s worst day for details.</li>
         </ul>
-        <div class="seg" id="yr-window">
-          <div class="grp">
-            <span>Window</span>
-            <button type="button" data-w="season" class="on">Aug 1 – Nov 15</button>
-            <button type="button" data-w="all">Full year</button>
-          </div>
-        </div>
-        <div class="tm-controls">
-          <button type="button" id="yr-play">Play</button>
-          <input type="range" id="yr-slider" min="0" max="100" value="100" />
-          <span id="yr-label">—</span>
-        </div>
         <div class="legend" id="legend-years"></div>
         <div id="v-years"></div>
-        <p class="hint" style="margin:14px 0 4px;color:#7f1d1d">Days so far when at least one county had unhealthy air (35 µg/m³ or more)</p>
+        <p class="hint" style="margin:14px 0 4px;color:#7f1d1d">Days when at least one county had unhealthy air (35 µg/m³ or more)</p>
         <div id="v-cum"></div>
         <p class="takeaway" id="years-sum"></p>
 
@@ -453,7 +421,7 @@
     </div>
     <div class="prose">
       <p>
-        So even though 2020 did not have the single worst day over the full year (it had the second worst), it had the most days with unhealthy PM2.5 (<strong>22</strong>) from 2017 to 2021. However, even in this long, bad year, <strong>most smoky days did not have unhealthy air.</strong>
+        So from 2017 to 2021, 2020 had both the worst single day in this window (Sept. 11) and the most days with unhealthy PM2.5 (<strong>22</strong>). However, even in this long, bad year, <strong>most smoky days did not have unhealthy air.</strong>
       </p>
       <p>
         All in all, this article shows Bay Area residents how to read an orange sky. <strong>Smoke in the sky is a warning sign, not proof that the air is unhealthy.</strong> To know whether we are breathing unhealthy air, we should look at the whole fire season instead of one day. We should also look at what is happening in our own county, including whether a fire is burning there, not just the whole Bay Area. Last but not least, we should check the PM2.5 levels in our county. Smoke can scare us and look like the whole story, but air monitors, satellites and fire maps together get us closer to the truth.
@@ -470,7 +438,7 @@
       <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups” level. The first chart (the timeline) shows when the Bay-wide median (the middle PM2.5 level across the ten Bay Area counties) passed 35 µg/m³. The second, third and fourth charts (the map and bars, the county race and the local-fire chart) count county-days (each county’s days counted separately, so one date with 5 unhealthy counties counts as 5) that pass 35 µg/m³. The fifth chart (the five-year comparison) counts the number of days when any county crossed 35 µg/m³.
     </p>
     <p>
-      <b>Date windows.</b> The first and third charts (the timeline and the county race) cover all of 2020, and the timeline can zoom in on Aug. 1 to Nov. 15. The second, fourth and fifth charts (the map and bars, the local-fire chart and the five-year comparison) use the Aug. 1 to Nov. 15 fire season. The fourth and fifth charts can also switch to the whole year.
+      <b>Date window.</b> Every chart uses the same Aug. 1 to Nov. 15 fire season. You can drag across the timeline to zoom in further.
     </p>
 
     <h2>Sources</h2>
@@ -486,9 +454,9 @@
     <p>Code and data: <a href="https://github.com/siyagoel/cs448b">github.com/siyagoel/cs448b</a></p>
   </footer>
 
-  <script src="js/shared.js?v=window3"></script>
-  <script src="js/timeline.js?v=window3"></script>
-  <script src="js/part3.js?v=window3"></script>
-  <script src="js/part4.js?v=window3"></script>
+  <script src="js/shared.js?v=season1"></script>
+  <script src="js/timeline.js?v=season1"></script>
+  <script src="js/part3.js?v=season1"></script>
+  <script src="js/part4.js?v=season1"></script>
 </body>
 </html>
