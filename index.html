@@ -128,6 +128,10 @@
     .p3-grid { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 8px 22px; align-items: start; }
     .p3-grid #v-county-map { min-width: 0; }
     @media (max-width: 820px) { .p3-grid { grid-template-columns: minmax(0, 1fr); } .p3-grid #v-county-map { max-width: 420px; } }
+    .key-takeaways { font-family: "IBM Plex Sans", system-ui, sans-serif; background: #f6f3fb; border-left: 4px solid #5a2d93; padding: 12px 18px; margin: 4px 0 8px; border-radius: 4px; }
+    .key-takeaways .kt-title { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .78rem; color: #5a2d93; margin: 0 0 6px; }
+    .key-takeaways ul { margin: 0; padding-left: 18px; font-size: .95rem; line-height: 1.5; }
+    .key-takeaways li { margin: 0 0 4px; }
     .hint-list { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 0.86rem; line-height: 1.5; color: #555; margin: 4px 0 14px; padding-left: 18px; }
     .hint-list li { margin: 0 0 3px; }
     .hint-list b { color: #222; font-weight: 600; }
@@ -184,6 +188,19 @@
 
   <section class="article-section">
     <div class="prose">
+      <aside class="key-takeaways">
+        <p class="kt-title">Key takeaways</p>
+        <ul>
+          <li><b>Smoke in the sky is a warning sign, not proof.</b> Only 17% of smoky county-days had unhealthy air.</li>
+          <li><b>Every county was different,</b> so check your own county’s air, not just the Bay Area as a whole.</li>
+          <li><b>A fire in your county matters.</b> On smoky days, unhealthy air was about four times as common with a fire burning in the county (24% vs. 6%).</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="article-section">
+    <div class="prose">
       <p>
         Sept. 9, 2020 was a memorable day for many people in the Bay Area. Many people from Oakland to San Jose woke up and saw an orange sky. Photos of it spread across the world, and many parents tightly closed their windows as people asked, “Are we breathing in this orange smoke?”
       </p>
@@ -220,12 +237,10 @@
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
-        <h3>Bay Area 2020: PM2.5, satellite smoke, and named fires</h3>
+        <h3>Smoke filled the sky for weeks, but unhealthy air came in three short waves</h3>
         <ul class="hint-list">
-          <li><b>Orange line:</b> the typical (median) PM2.5 across the ten Bay Area counties each day. When it rises above the dashed line at 35 µg/m³, the area under it turns dark red, meaning the air was unhealthy for sensitive groups.</li>
-          <li><b>Gray strip:</b> Shows the thickest smoke satellites saw over any Bay Area county that day. The darker the gray, the thicker the smoke. The palest gray means no smoke.</li>
-          <li><b>Teal bars:</b> each bar is one CalFire fire, running from the day it started to the day it ended, labeled with how many acres it burned. Dark teal fires burned inside Bay Area counties. Light teal fires burned outside the Bay Area and only sent smoke here.</li>
-          <li><b>Try it:</b> click a day to see its numbers in the “Selected day” bar at the top of the screen, drag across the chart to zoom in, or click a fire to focus on it.</li>
+          <li><b>How to read:</b> The orange line is the Bay Area’s median PM2.5, and it turns dark red above the 35 µg/m³ unhealthy line. The gray strip is satellite smoke (darker means thicker), and the teal bars are fires (dark teal burned inside the Bay Area).</li>
+          <li><b>Try it:</b> click a day to see its numbers in the bar at the top, drag across the chart to zoom in, or click a fire to focus on it.</li>
         </ul>
         <div class="seg" id="tl-zoom">
           <div class="grp">
@@ -283,12 +298,10 @@
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
-        <h3>How often did smoke in the sky come with unhealthy air?</h3>
+        <h3>Most smoky days did not have unhealthy air</h3>
         <ul class="hint-list">
-          <li><b>Map:</b> for each county, the percent of its smoky days that also had unhealthy air at the ground, from Aug. 1 to the date shown. Darker purple means smoke turned into unhealthy air more often.</li>
-          <li><b>Bars:</b> each bar is one county. It splits every day since Aug. 1 into four groups: purple (smoke and unhealthy air), gray (smoke, but the air was not unhealthy), pale (neither) and orange (unhealthy air with no smoke).</li>
-          <li><b>County-day:</b> one county on one day. If 8 counties had unhealthy air on the same date, that’s 8 county-days. We count this way because counties often had different air on the same day.</li>
-          <li><b>Try it:</b> press Play to watch the season unfold, or drag the date slider. Above the chart, you can change the level that counts as unhealthy and how thick the smoke has to be. Click a county on the map or the bars to highlight it in both.</li>
+          <li><b>How to read:</b> On the map, darker purple means a larger share of that county’s smoky days had unhealthy air. Each bar splits one county’s days into purple (smoke and unhealthy air), gray (smoke only), pale (neither) and orange (unhealthy air, no smoke).</li>
+          <li><b>Try it:</b> press Play, or change the unhealthy level and smoke thickness above the chart. Click a county to highlight it on both.</li>
         </ul>
         <p class="summary" id="p3-sum"></p>
         <div class="tm-controls">
@@ -331,11 +344,10 @@
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
-        <h3>Which counties breathed the most smoke pollution in 2020?</h3>
+        <h3>Santa Cruz breathed far more smoke pollution than any other county</h3>
         <ul class="hint-list">
-          <li><b>Bar length:</b> the extra pollution a county has had so far this year. Each day adds however much PM2.5 was above 12 µg/m³ (a normal smoke-free level). A longer bar means people there breathed more smoke.</li>
-          <li><b>Labels:</b> the first number is that running total. The second is how many days so far the county’s air was unhealthy (35 µg/m³ or more). For example, “1,042 · 10 unhealthy days.”</li>
-          <li><b>Try it:</b> press Play to watch the year unfold, or drag the slider to any date. Click a county to highlight it, and click again to remove the highlight.</li>
+          <li><b>How to read:</b> each bar adds up a county’s PM2.5 above a normal smoke-free level of 12 µg/m³, so a longer bar means more smoke breathed. The label also counts the county’s unhealthy days.</li>
+          <li><b>Try it:</b> press Play year or drag the slider, and click a county to highlight it.</li>
         </ul>
         <div class="tm-controls">
           <button type="button" id="tm-play">Play year</button>
@@ -369,11 +381,10 @@
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
-        <h3>On smoky days, how often was the air unhealthy, with and without a fire in the county?</h3>
+        <h3>On smoky days, unhealthy air was about four times as common with a fire in the county</h3>
         <ul class="hint-list">
-          <li><b>Top bars:</b> only days with smoke in the sky are counted, and each county’s days are counted separately. For example, if 6 counties had smoke on the same date, that date adds 6 county-days. Each bar shows the percent of those smoky county-days that had unhealthy air (35 µg/m³ or more). The gray bar is days with no fire burning in the county. The teal bar is days with a fire burning in the county.</li>
-          <li><b>County rows:</b> the same comparison for each county. The number on the right is how many percentage points higher the teal bar is than the gray bar. For example, +31 pts for Santa Cruz means about 37% vs. 6%.</li>
-          <li><b>Try it:</b> click a county to focus the top bars on it (you can pick more than one). Use the slider to require thicker smoke, or switch between Aug. 1 to Nov. 15 and the whole year.</li>
+          <li><b>How to read:</b> the top bars show the share of smoky days with unhealthy air, with no fire in the county (gray) and with one (teal). The county rows show the same comparison for each county.</li>
+          <li><b>Try it:</b> click counties to focus on them, use the slider to require thicker smoke, or switch to the whole year.</li>
         </ul>
         <div class="seg">
           <span class="grp" id="lf-hms"><span>Smoke must be at least</span>
@@ -415,12 +426,10 @@
     </div>
     <div class="chart-wrap">
       <div class="chart-block">
-        <h3>How long did unhealthy air last, 2017 to 2021?</h3>
+        <h3>2020 had more days with unhealthy air than any year from 2017 to 2021</h3>
         <ul class="hint-list">
-          <li><b>Each row:</b> one year’s fire season. Each thin stripe is one day, colored by the Bay-wide median PM2.5 (the middle PM2.5 value across the ten counties that day). The darker the red, the worse the air.</li>
-          <li><b>Right side:</b> each year’s worst day so far, with its date and PM2.5 level (µg/m³).</li>
-          <li><b>Red bars below:</b> how many days so far at least one county had unhealthy air (35 µg/m³ or more). A longer bar means more days with unhealthy air.</li>
-          <li><b>Try it:</b> press Play to watch all five years fill in day by day, side by side. Click “Full year” to include fires after Nov. 15, like 2018’s Camp Fire in November.</li>
+          <li><b>How to read:</b> each row is one year, and darker red stripes mean worse air that day. The red bars below count the days when any county had unhealthy air.</li>
+          <li><b>Try it:</b> press Play to watch the years fill in, or click Full year to include November fires like 2018’s Camp Fire.</li>
         </ul>
         <div class="seg" id="yr-window">
           <div class="grp">
