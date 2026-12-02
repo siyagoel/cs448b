@@ -208,7 +208,7 @@
         When we look at the data, we see that the answer to this question on Sept. 9 is no. Satellites did see <strong>heavy</strong> smoke in the sky across all 10 Bay Area counties, which was reflected in the orange sky. However, no county had PM2.5 (an indicator of inhalable fine matter) levels that reached 35 µg/m³, which is the EPA’s line for air that is unhealthy for sensitive groups. In fact, the median in the Bay Area was only about <strong>28 µg/m³</strong>. This is because the smoke was above a cool marine layer which kept the smoke off the ground. In fact, an air district’s spokesman said that low-lying areas were basically insulated from the smoke (<a href="https://www.mv-voice.com/square/print/2020/09/09/wildfire-smoke-darkens-sky-while-layer-of-fog-protects-bay-area-air-quality">Mountain View Voice</a>). The air only became unhealthy once the smoke reached the ground as the median hit 87 µg/m³ on September 10 and 130 µg/m³ on September 11th.
       </p>
       <p>
-        This article discusses differences between what is in the sky and what actually reaches people’s lungs. We did this by analyzing three data sources including EPA air monitors, NOAA satellite smoke, and CalFire fire records. We first look at what happened across the 2020 fire season. Then we look at how often satellites saw smoke when monitors also measured unhealthy air and where and when the two agreed. Next, we look at pollution levels in each county. After that, we check how air quality differed on smoky days when a fire was burning in the same county. Finally, we compare 2020 to other recent years. Our main takeaway is that <strong>smoke in the sky is a warning sign about poor air quality but not proof that air is unhealthy.</strong>
+        This article discusses differences between what is in the sky and what actually reaches people’s lungs. We did this by analyzing three data sources including EPA air monitors, NOAA satellite smoke, and CalFire fire records. We first look at what happened across the 2020 fire season. Then we look at how often satellites saw smoke when monitors also measured unhealthy air and where and when the two agreed. After that, we check how air quality differed on smoky days when a fire was burning in the same county. Finally, we compare 2020 to other recent years. Our main takeaway is that <strong>smoke in the sky is a warning sign about poor air quality but not proof that air is unhealthy.</strong>
       </p>
     </div>
   </section>
@@ -293,7 +293,7 @@
       <div class="chart-block">
         <h3>Most smoky days did not have unhealthy air</h3>
         <ul class="hint-list">
-          <li><b>How to read:</b> On the map, darker purple means a larger share of that county’s smoky days had unhealthy air. Each bar splits one county’s days into purple (smoke and unhealthy air), gray (smoke only), pale (neither) and orange (unhealthy air, no smoke).</li>
+          <li><b>How to read:</b> On the map, darker purple means a larger share of that county’s smoky days had unhealthy air. Teal dots mark where fires inside the Bay Area started. Each bar splits one county’s days into purple (smoke and unhealthy air), gray (smoke only), pale (neither) and orange (unhealthy air, no smoke).</li>
           <li><b>Try it:</b> change the unhealthy level and smoke thickness above the chart, and click a county to highlight it on both.</li>
         </ul>
         <p class="summary" id="p3-sum"></p>
@@ -310,49 +310,12 @@
         Smoke and unhealthy air showed up together in only short stretches of time. With the chart’s default settings and with each county’s smoky days counted separately, only <strong>17%</strong> of those county-days had unhealthy air. Those <strong>117</strong> county-days fell on just <strong>22</strong> of the 107 days from Aug. 1 to Nov. 15. This chart also shows that every county-day that crossed 35 µg/m³ in PM2.5 had smoke in the sky. However, the gray part of every county’s bar is much larger than the purple part. Thus, <strong>smoke on a satellite map may be a sign to check an air monitor, but it is not proof that the air outside is unhealthy.</strong>
       </p>
       <p>
-        Agreement also depended on the county. With the level set to 35 µg/m³, about 23% of Santa Cruz’s smoke days had unhealthy air, compared with 11% for Sonoma. The bars and map also show that some counties had much more exposure to unhealthy air than others. Thus, in the next chart we look at how much extra pollution each county breathed from Aug. 1 to Nov. 15.
+        Agreement also depended on the county. With the level set to 35 µg/m³, about 23% of Santa Cruz’s smoke days had unhealthy air, compared with 11% for Sonoma. Santa Cruz also had the most days with both smoke and unhealthy air (16). This is likely because the CZU Lightning Complex fire started inside the county on Aug. 16, and by Aug. 21 its monitors averaged about <strong>220 µg/m³</strong>. This leads to our next question which is on smoky days, is unhealthy air more likely when a fire is burning in your own county?
       </p>
     </div>
   </section>
 
-  <!-- 3. County race -->
-  <section class="article-section" id="s2">
-    <div class="prose">
-      <h2>Ten Counties, Ten Different Smoke Seasons</h2>
-      <p>
-        Big PM2.5 spikes, as shown in the first chart, are harmful and often make the news, but exposure to unhealthy air also adds up over time. EPA says that the health effects of smoke depend not only on how much of it you breathe in but also on how long (<a href="https://www.epa.gov/wildfires/wildfire-smoke-and-health">EPA</a>). A 2025 Harvard-led study also found that <strong>three months</strong> of exposure to wildfire smoke pollution was linked to a higher risk of hospital visits for most heart and lung diseases (<a href="https://hsph.harvard.edu/news/cardiorespiratory-effects-of-wildfire-smoke-particles-can-persist-for-months-even-after-a-fire-has-ended">Harvard Chan School</a>).
-      </p>
-      <p>
-        In the chart below, each bar adds up the PM2.5 pollution above the typical baseline of 12 µg/m³. For example, a day at 40 µg/m³ adds 28 to the total, while a day at or below 12 adds nothing. Longer bars mean more total excess pollution from Aug. 1 to Nov. 15. The label also counts how many days the county’s air was unhealthy (35 µg/m³ or more).
-      </p>
-      <p>
-        Click on a county, or two counties to compare.
-      </p>
-    </div>
-    <div class="chart-wrap">
-      <div class="chart-block">
-        <h3>Santa Cruz breathed far more smoke pollution than any other county</h3>
-        <ul class="hint-list">
-          <li><b>How to read:</b> each bar adds up a county’s PM2.5 above a normal smoke-free level of 12 µg/m³ from Aug. 1 to Nov. 15, so a longer bar means more smoke breathed. The label also counts the county’s unhealthy days.</li>
-          <li><b>Try it:</b> click a county to highlight it, or click two to compare them.</li>
-        </ul>
-        <div class="tm-controls">
-          <button type="button" id="race-clear" style="display:none">Clear counties</button>
-        </div>
-        <div id="v-race"></div>
-      </div>
-    </div>
-    <div class="prose">
-      <p>
-        Santa Cruz shows how much more unhealthy air one county can breathe compared to the rest of the Bay Area. The CZU Lightning Complex fire started in the county on Aug. 16. Santa Cruz took the lead in total exposure on Aug. 20 and kept it for the rest of the year. By Aug. 21, its monitors averaged about <strong>220 µg/m³</strong>. Other counties also had large exposures, but never as much. Thus, even though all of the counties were exposed to big wildfires and smoke, <strong>the amount of unhealthy air each county faced was different.</strong>
-      </p>
-      <p>
-        Santa Cruz’s worst air also came right after a fire started inside the county. This leads to our next question which is on smoky days, is unhealthy air more likely when a fire is burning in your own county?
-      </p>
-    </div>
-  </section>
-
-  <!-- 4. Local fire -->
+  <!-- 3. Local fire -->
   <section class="article-section" id="s5">
     <div class="prose">
       <h2>What Changes When the Fire Is in Your County</h2>
@@ -393,7 +356,7 @@
     </div>
   </section>
 
-  <!-- 5. Five-year comparison -->
+  <!-- 4. Five-year comparison -->
   <section class="article-section" id="s4">
     <div class="prose">
       <h2>2020 Was Not Only Bad. It Stayed Bad.</h2>
@@ -435,7 +398,7 @@
       Daily PM2.5 data for ten Bay Area counties comes from <a href="https://aqs.epa.gov/aqsweb/airdata/download_files.html">EPA AirData</a>. Satellite smoke data comes from NOAA’s <a href="https://www.ospo.noaa.gov/products/land/hms.html">Hazard Mapping System</a>, and fire dates come from <a href="https://www.fire.ca.gov/incidents">CalFire</a>. For each county and day, we used the thickest NOAA satellite smoke area that covers at least 5% of the county. The first chart’s smoke strip shows the thickest smoke over any of the ten counties. A county’s PM2.5 for a day is the average of its reporting monitors. More notes are in <a href="https://github.com/siyagoel/cs448b/blob/main/DATA.md">DATA.md</a>.
     </p>
     <p>
-      <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups” level. The first chart (the timeline) shows when the Bay-wide median (the middle PM2.5 level across the ten Bay Area counties) passed 35 µg/m³. The second, third and fourth charts (the map and bars, the county race and the local-fire chart) count county-days (each county’s days counted separately, so one date with 5 unhealthy counties counts as 5) that pass 35 µg/m³. The fifth chart (the five-year comparison) counts the number of days when any county crossed 35 µg/m³.
+      <b>What “high PM2.5” means in each chart.</b> Every chart uses EPA’s 35 µg/m³ “unhealthy for sensitive groups” level. The first chart (the timeline) shows when the Bay-wide median (the middle PM2.5 level across the ten Bay Area counties) passed 35 µg/m³. The second and third charts (the map and bars, and the local-fire chart) count county-days (each county’s days counted separately, so one date with 5 unhealthy counties counts as 5) that pass 35 µg/m³. The fourth chart (the five-year comparison) counts the number of days when any county crossed 35 µg/m³.
     </p>
     <p>
       <b>Date window.</b> Every chart uses the same Aug. 1 to Nov. 15 fire season. You can drag across the timeline to zoom in further.
@@ -448,15 +411,13 @@
       <li><a href="https://www.fire.ca.gov/incidents">CalFire: 2020 incident records</a></li>
       <li><a href="https://github.com/codeforgermany/click_that_hood">County outlines: codeforgermany/click_that_hood (Census-derived)</a></li>
       <li><a href="https://www.mv-voice.com/square/print/2020/09/09/wildfire-smoke-darkens-sky-while-layer-of-fog-protects-bay-area-air-quality">Mountain View Voice: smoke above the marine layer on Sept. 9, 2020</a></li>
-      <li><a href="https://www.epa.gov/wildfires/wildfire-smoke-and-health">EPA: Wildfire smoke and health</a></li>
-      <li><a href="https://hsph.harvard.edu/news/cardiorespiratory-effects-of-wildfire-smoke-particles-can-persist-for-months-even-after-a-fire-has-ended">Harvard Chan School: health effects of wildfire smoke can last for months (2025)</a></li>
     </ul>
     <p>Code and data: <a href="https://github.com/siyagoel/cs448b">github.com/siyagoel/cs448b</a></p>
   </footer>
 
-  <script src="js/shared.js?v=season1"></script>
-  <script src="js/timeline.js?v=season1"></script>
-  <script src="js/part3.js?v=season1"></script>
-  <script src="js/part4.js?v=season1"></script>
+  <script src="js/shared.js?v=fires1"></script>
+  <script src="js/timeline.js?v=fires1"></script>
+  <script src="js/part3.js?v=fires1"></script>
+  <script src="js/part4.js?v=fires1"></script>
 </body>
 </html>
