@@ -26,15 +26,6 @@
     : null;
 
   const S = { thr: 35, minLevel: 1, cat: null };
-  // Fires that burned inside Bay Area counties during Aug. 1 to Nov. 15 (CalFire start locations, data/calfire_bay_relevant_2020.csv)
-  const MAP_FIRES = [
-    { name: "SCU", full: "SCU Lightning Complex", counties: "Santa Clara, Contra Costa, Alameda", acres: 396624, dates: "Aug. 16 – Oct. 1", lon: -121.30435, lat: 37.439437, dx: -8, dy: -10, anchor: "end" },
-    { name: "LNU", full: "LNU Lightning Complex", counties: "Napa, Solano, Sonoma", acres: 363220, dates: "Aug. 17 – Oct. 2", lon: -122.14864, lat: 38.48193, dx: 10, dy: 4, anchor: "start" },
-    { name: "CZU", full: "CZU Lightning Complex", counties: "Santa Cruz, San Mateo", acres: 86509, dates: "Aug. 16 – Sept. 22", lon: -122.22275, lat: 37.17162, dx: 9, dy: -6, anchor: "start" },
-    { name: "Glass", full: "Glass Fire", counties: "Napa, Sonoma", acres: 67484, dates: "Sept. 27 – Oct. 20", lon: -122.49745, lat: 38.56295, dx: -8, dy: -6, anchor: "end" },
-    { name: "Woodward", full: "Woodward Fire", counties: "Marin", acres: 4929, dates: "Aug. 18 – Oct. 2", lon: -122.836701, lat: 38.018089, dx: -6, dy: -7, anchor: "end" }
-  ];
-  const FIRE_TEAL = "#0f766e";
 
   const catOf = (d) => {
     const hi = d.pm >= S.thr, sm = d.hms >= S.minLevel;
@@ -431,7 +422,7 @@
     const w = el.clientWidth || 320, h = Math.round(Math.min(440, Math.max(320, w * 1.15)));
     d3.select(el).selectAll("*").remove();
     const svg = d3.select(el).append("svg").attr("width", w).attr("height", h);
-    const legendH = 64;
+    const legendH = 46;
     const proj = d3.geoMercator().fitExtent([[Math.min(78, w * 0.22), 8], [w - 10, h - legendH]], geo);
     const path = d3.geoPath(proj);
     const through = barsDays[Bars.idx] || SEASON[1];
@@ -484,23 +475,6 @@
         .text(v && v.share != null ? pct(v.share) : "–");
     });
 
-    // fire start locations (teal, sized by acres)
-    const fr = d3.scaleSqrt().domain([0, 400000]).range([0, 9]);
-    const fg = svg.append("g").attr("font-family", FONT);
-    MAP_FIRES.forEach((f) => {
-      const p = proj([f.lon, f.lat]);
-      if (!p) return;
-      const x0 = Math.max(6, Math.min(w - 6, p[0])), y0 = Math.max(6, Math.min(h - legendH - 4, p[1]));
-      const tip = (event) => FP.showTip(event, `<b>${f.full}</b><br>Burned in: ${f.counties}<br>${d3.format(",")(f.acres)} acres · ${f.dates}<br><span style="opacity:.7">Dot = where the fire started</span>`);
-      fg.append("circle").attr("cx", x0).attr("cy", y0).attr("r", Math.max(3.5, fr(f.acres)))
-        .attr("fill", FIRE_TEAL).attr("fill-opacity", 0.85).attr("stroke", "#fff").attr("stroke-width", 1.5)
-        .style("cursor", "default").on("mousemove", tip).on("mouseleave", () => FP.hideTip());
-      fg.append("text").attr("x", x0 + f.dx).attr("y", y0 + f.dy).attr("text-anchor", f.anchor)
-        .attr("font-size", 10).attr("font-weight", 700).attr("fill", FIRE_TEAL)
-        .attr("stroke", "rgba(255,252,248,.95)").attr("stroke-width", 3).attr("paint-order", "stroke")
-        .style("pointer-events", "none").text(f.name);
-    });
-
     // legend
     const lw = Math.min(170, w - 130), lx = 6, ly = h - legendH + 14;
     const gid = "p3-map-grad";
@@ -516,8 +490,6 @@
     lg.append("text").attr("x", lx + lw).attr("y", ly + 21).attr("text-anchor", "end").text(pct(color.domain()[1]) + "+");
     lg.append("rect").attr("x", lx + lw + 12).attr("y", ly).attr("width", 9).attr("height", 9).attr("fill", MAP_EMPTY);
     lg.append("text").attr("x", lx + lw + 25).attr("y", ly + 8).text(`under ${MIN_SMOKE} smoke days`);
-    lg.append("circle").attr("cx", lx + 5).attr("cy", ly + 36).attr("r", 5).attr("fill", FIRE_TEAL).attr("fill-opacity", 0.85);
-    lg.append("text").attr("x", lx + 15).attr("y", ly + 40).text("Where a fire in the county started (bigger = more acres)");
   }
 
   // 4. Agreement-only calendar
