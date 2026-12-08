@@ -6,8 +6,9 @@
   const FONT = "IBM Plex Sans, system-ui, sans-serif";
   const densLabel = ["None", "Light", "Medium", "Heavy"];
   const densColor = ["#eceae6", "#c5cad3", "#8f99a8", "#4b5563"];
-  // purple = smoke and unhealthy air together; gray = smoke only; orange = unhealthy air only (PM2.5 color)
-  const C = { agree: "#5a2d93", smokeOnly: "#a9b1bd", pmOnly: "#c45c26", neither: "#efebe4" };
+  // dark red = smoke and unhealthy air together (same red as unhealthy air in chart 1); gray = smoke only;
+  // orange = unhealthy air only (PM2.5 color)
+  const C = { agree: "#7f1d1d", smokeOnly: "#a9b1bd", pmOnly: "#c45c26", neither: "#efebe4" };
   const CAT_LABEL = {
     agree: "Smoke and unhealthy air",
     smokeOnly: "Smoke, but air not unhealthy",
@@ -429,7 +430,7 @@
     const now = countyShares(through);
     // square-root ramp: keeps the fixed scale honest (early-Sept peaks near the top) while still separating
     // the 10–25% range most counties end the season in
-    const color = d3.scaleSequentialSqrt(d3.interpolateRgb("#f3eefa", C.agree)).domain([0, mapMaxShare()]).clamp(true);
+    const color = d3.scaleSequentialSqrt(d3.interpolateRgb("#f7ece6", C.agree)).domain([0, mapMaxShare()]).clamp(true);
     const pct = d3.format(".0%");
 
     svg.append("g").selectAll("path").data(geo.features).join("path")

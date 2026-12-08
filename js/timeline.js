@@ -6,8 +6,10 @@
   const FONT = "IBM Plex Sans, system-ui, sans-serif";
   const YEAR = [new Date(2020, 0, 1), new Date(2020, 11, 31)];
   const CAL = [new Date(2020, 7, 1), new Date(2020, 10, 15)];
-  // Sep 11, 2020 = Bay-wide peak (~130 µg/m³). Sep 9 was the "orange sky" day, but smoke was aloft and surface PM2.5 was only ~28.
-  const DEFAULT_DATE = new Date(2020, 8, 11);
+  // The county race covers the same fire season as the other charts (Aug. 1 to Nov. 15) and opens on its
+  // final day, so the result is visible before anyone presses Play.
+  const RACE = [new Date(2020, 7, 1), new Date(2020, 10, 15)];
+  const DEFAULT_DATE = RACE[1];
   const densLabel = ["None", "Light", "Medium", "Heavy"];
   // Article color system: PM2.5 = orange to dark red, satellite smoke = grays, fires = teal,
   // smoke + unhealthy air together = purple (section 3).
@@ -45,14 +47,16 @@
 
   const pmScale = d3.scaleSequentialSqrt(d3.interpolateYlOrRd).domain([0, 130]);
 
-  // cumulative exposure per county (µg/m³·days above 12) and smoke days (>=35)
+  // cumulative exposure per county (µg/m³·days above 12) and smoke days (>=35), counted from Aug. 1
   const nDays = d3.timeDay.count(YEAR[0], YEAR[1]) + 1;
+  const nRace = d3.timeDay.count(RACE[0], RACE[1]) + 1;
+  const raceIdx = (d) => d3.timeDay.count(RACE[0], d);
   const cum = new Map();
   counties.forEach((c) => {
     let e = 0, s = 0;
     const arr = [];
-    for (let i = 0; i < nDays; i++) {
-      const pm = countyAt.get(c).get(+d3.timeDay.offset(YEAR[0], i));
+    for (let i = 0; i < nRace; i++) {
+      const pm = countyAt.get(c).get(+d3.timeDay.offset(RACE[0], i));
       if (pm != null) { e += Math.max(0, pm - 12); if (pm >= 35) s += 1; }
       arr.push({ e, s });
     }
@@ -108,157 +112,125 @@
 
   function setDate(d) {
     const day = d3.timeDay.floor(d);
-    if (day < YEAR[0] || day > YEAR[1]) return;
+    if (day < RACE[0] || day > RACE[1]) return;
     S.date = day;
     reg.forEach((fn) => fn(S.date));
     syncChrome();
   }
 
   function syncChrome() {
-    const r = rowAt(S.date);
-    d3.select("#sb-date").text(fmtL(S.date));
-    d3.select("#sb-pm").text(r && r.median != null ? `${r.median.toFixed(1)} µg/m³` : "—");
-    d3.select("#sb-hms").text(r ? densLabel[r.hms] : "—");
-    d3.select("#sb-fires").text(activeFires(S.date).map((f) => f.short).join(", ") || "none");
-    d3.select("#sb-fire").text(S.fire ? S.fire.short : "none");
-    const full = +S.range[0] === +YEAR[0] && +S.range[1] === +YEAR[1];
-    d3.select("#sb-range").text(full ? "full year" : `${fmt(S.range[0])} – ${fmt(S.range[1])}`);
-    const isSeason = +S.range[0] === +SEASON_RANGE[0] && +S.range[1] === +SEASON_RANGE[1];
-    d3.selectAll("#tl-zoom button").classed("on", function () { return this.dataset.z === (full ? "year" : isSeason ? "season" : ""); });
-    d3.select("#tm-slider").property("value", d3.timeDay.count(YEAR[0], S.date));
+    d3.select("#tm-slider").attr("max", nRace - 1).property("value", raceIdx(S.date));
     d3.select("#tm-label").text(fmtL(S.date));
     window.dispatchEvent(new CustomEvent("tl-date", { detail: S.date }));
   }
   window.TL = { setDate: (d) => setDate(d), getDate: () => S.date };
 
-  // ---------- 1. Line + fire lanes + HMS strip ----------
+  // ---------- 1. Step-through timeline: ground PM2.5 with satellite smoke overlaid ----------
+  // Step 1: the PM2.5 line alone. Step 2: smoke shading appears behind it.
+  const SMOKE_INK = "#4b5563";
+  const smokeOpacity = [0, 0.11, 0.21, 0.34]; // none, light, medium, heavy
+  const STEP_CAPTIONS = {
+    1: `The line is the air people breathed: the Bay Area’s median PM2.5. It crossed EPA’s unhealthy line (35 µg/m³, dashed) on only <b>10 days</b>, in three short waves.`,
+    2: `The gray shading is smoke that satellites saw in the sky (darker means thicker). Smoke hung overhead on <b>80 of these 107 days</b>, but the air on the ground was unhealthy on only 10 of them.`
+  };
+  let tlStep = 1;
+
   function chart1() {
-    const m = { top: 14, right: 20, bottom: 44, left: 52 };
-    const pmH = 200, hmsH = 12, laneH = 17, gap = 8;
-    const lanes = fires;
-    const bodyH = pmH + gap + hmsH + gap + lanes.length * laneH;
-    const { svg, g, iw } = mk("#v-lanes", m.top + bodyH + m.bottom, m);
+    S.range = SEASON_RANGE.slice();
+    const m = { top: 26, right: 20, bottom: 40, left: 52 };
+    const pmH = 300;
+    const { svg, g, iw } = mk("#v-lanes", m.top + pmH + m.bottom, m);
     const x = d3.scaleTime().domain(S.range).range([0, iw]);
     const inR = joined.filter((d) => d.median != null && d.date >= S.range[0] && d.date <= S.range[1]);
-    const y = d3.scaleLinear().domain([0, Math.max(50, d3.max(inR, (d) => d.median) * 1.1)]).nice().range([pmH, 0]);
+    const y = d3.scaleLinear().domain([0, d3.max(inR, (d) => d.median) * 1.12]).nice().range([pmH, 0]);
 
-    svg.append("defs").append("clipPath").attr("id", "clip1").append("rect").attr("width", iw).attr("height", bodyH);
+    svg.append("defs").append("clipPath").attr("id", "clip1").append("rect").attr("width", iw).attr("height", pmH);
     const plot = g.append("g").attr("clip-path", "url(#clip1)");
 
-    if (S.fire) {
-      plot.append("rect").attr("x", x(S.fire.start)).attr("width", Math.max(2, x(S.fire.end) - x(S.fire.start)))
-        .attr("y", 0).attr("height", pmH).attr("fill", FIRE).attr("opacity", 0.1);
-    }
+    // smoke bands sit behind everything else so the line reads on top of them
+    const smoke = plot.append("g").attr("class", "smoke");
+    smoke.selectAll("rect").data(inR.filter((d) => d.hms > 0)).join("rect")
+      .attr("x", (d) => Math.round(x(d3.timeHour.offset(d.date, -12))))
+      .attr("width", (d) => Math.round(x(d3.timeHour.offset(d.date, 12))) - Math.round(x(d3.timeHour.offset(d.date, -12))))
+      .attr("y", 0).attr("height", pmH).attr("shape-rendering", "crispEdges")
+      .attr("fill", SMOKE_INK).attr("opacity", (d) => smokeOpacity[d.hms]);
 
-    plot.append("path").datum(inR).attr("fill", "#c45c26").attr("opacity", 0.18)
+
+    const ground = plot.append("g");
+    ground.append("path").datum(inR).attr("fill", "#c45c26").attr("opacity", 0.18)
       .attr("d", d3.area().curve(d3.curveMonotoneX).x((d) => x(d.date)).y0(pmH).y1((d) => y(d.median)));
-    plot.append("path").datum(inR).attr("fill", "none").attr("stroke", "#c45c26").attr("stroke-width", 2)
-      .attr("d", d3.line().curve(d3.curveMonotoneX).x((d) => x(d.date)).y((d) => y(d.median)));
     // dark red shading wherever the Bay median is above 35 (replaces one dot per high day)
-    plot.append("path").datum(inR).attr("fill", "#7f1d1d").attr("opacity", 0.55)
-      .attr("d", d3.area().curve(d3.curveMonotoneX).x((d) => x(d.date))
-        .y0(y(35)).y1((d) => y(Math.max(35, d.median))));
+    ground.append("path").datum(inR).attr("fill", "#7f1d1d").attr("opacity", 0.6)
+      .attr("d", d3.area().curve(d3.curveMonotoneX).x((d) => x(d.date)).y0(y(35)).y1((d) => y(Math.max(35, d.median))));
+    ground.append("path").datum(inR).attr("fill", "none").attr("stroke", "#c45c26").attr("stroke-width", 2.2)
+      .attr("d", d3.line().curve(d3.curveMonotoneX).x((d) => x(d.date)).y((d) => y(d.median)));
 
     g.append("line").attr("x1", 0).attr("x2", iw).attr("y1", y(35)).attr("y2", y(35))
-      .attr("stroke", "#7f1d1d").attr("stroke-dasharray", "4,4").attr("opacity", 0.7);
-    g.append("text").attr("x", 4).attr("y", y(35) - 4).attr("font-size", 10).attr("font-family", FONT).attr("fill", "#7f1d1d").text("35 µg/m³");
+      .attr("stroke", "#7f1d1d").attr("stroke-dasharray", "4,4").attr("opacity", 0.8);
+    g.append("text").attr("x", iw - 4).attr("y", y(35) - 5).attr("text-anchor", "end").attr("font-size", 10.5)
+      .attr("font-family", FONT).attr("fill", "#7f1d1d").text("35 µg/m³: unhealthy for sensitive groups");
 
-    // On-chart annotations for the story's two key days (only when that day is in the zoomed range)
-    const ann = g.append("g").attr("pointer-events", "none").attr("font-family", FONT).attr("font-size", 10.5);
-    const annotate = (iso, lines, side, labelY, dotFill) => {
-      const d = parse(iso), r = joined.find((j) => +j.date === +d);
-      if (!r || r.median == null || d < S.range[0] || d > S.range[1]) return;
+    // annotations, grouped by the step they belong to
+    const annotate = (layer, iso, lines, side, labelY) => {
+      const d = parse(iso), r = byDate.get(+d);
+      if (!r || r.median == null) return;
       const px = x(d), py = y(r.median);
       const lx = side === "left" ? px - 14 : px + 14;
       const ly = Math.min(pmH - 30, Math.max(12, y(labelY)));
-      const leader = ann.append("path").attr("stroke", "#444").attr("stroke-width", 0.8).attr("fill", "none");
-      ann.append("circle").attr("cx", px).attr("cy", py).attr("r", 5).attr("fill", dotFill).attr("stroke", "#222").attr("stroke-width", 1.2);
-      const t = ann.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", side === "left" ? "end" : "start")
+      const leader = layer.append("path").attr("stroke", "#444").attr("stroke-width", 0.8).attr("fill", "none");
+      layer.append("circle").attr("cx", px).attr("cy", py).attr("r", 5).attr("fill", "#c45c26").attr("stroke", "#222").attr("stroke-width", 1.2);
+      const t = layer.append("text").attr("x", lx).attr("y", ly).attr("text-anchor", side === "left" ? "end" : "start")
         .attr("stroke", "rgba(255,252,248,.92)").attr("stroke-width", 3).attr("paint-order", "stroke");
       lines.forEach((line, i) => t.append("tspan").attr("x", lx).attr("dy", i ? 13 : 0)
         .attr("font-weight", i ? 400 : 600).attr("fill", i ? "#444" : "#111").text(line));
-      // keep the label on its side, but nudge it inward if it would run past the chart edge (e.g. when zoomed in)
+      // nudge the label inward if it would run past the chart edge (narrow screens)
       const bb = t.node().getBBox();
       const shift = bb.x < 0 ? -bb.x + 2 : bb.x + bb.width > iw ? iw - (bb.x + bb.width) - 2 : 0;
       if (shift) t.attr("transform", `translate(${shift},0)`);
-      const endX = lx + shift + (side === "left" ? 4 : -4);
-      leader.attr("d", `M${px},${py}L${endX},${ly - 4}`);
+      leader.attr("d", `M${px},${py}L${lx + shift + (side === "left" ? 4 : -4)},${ly - 4}`);
     };
-    annotate("2020-09-09", ["Sept. 9: orange sky", "heavy smoke in the sky,", "Bay median only 28"], "left", 95, "#c45c26");
-    annotate("2020-09-11", ["Sept. 11: the real peak", "Bay median 130"], "right", 128, "#c45c26");
-    annotate("2020-08-23", ["Aug. 23: late-August peak", "Bay median 50"], "left", 58, "#c45c26");
-    annotate("2020-10-02", ["Oct. 2: early-October peak", "Bay median 69"], "right", 92, "#c45c26");
+    const annBase = { "pointer-events": "none", "font-family": FONT, "font-size": 11 };
+    const mkLayer = () => { const l = g.append("g"); Object.entries(annBase).forEach(([k, v]) => l.attr(k, v)); return l; };
+    const ann1 = mkLayer();
+    annotate(ann1, "2020-08-23", ["Wave 1: Aug. 23", "Bay median 50"], "left", 75);
+    annotate(ann1, "2020-09-11", ["Wave 2: Sept. 11", "Bay median 130"], "right", 128);
+    annotate(ann1, "2020-10-02", ["Wave 3: Oct. 2", "Bay median 69"], "right", 92);
 
     g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5));
     g.append("text").attr("transform", "rotate(-90)").attr("x", -pmH / 2).attr("y", -40)
       .attr("text-anchor", "middle").attr("font-size", 11).attr("font-family", FONT).attr("fill", "#555").text("Bay median PM2.5 (µg/m³)");
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${pmH})`)
+      .call(d3.axisBottom(x).ticks(d3.timeMonth.every(1)).tickFormat(d3.timeFormat("%B")));
 
-    // HMS strip
-    const days = d3.timeDay.count(S.range[0], S.range[1]) + 1;
-    const cw = Math.max(1, iw / days);
-    plot.selectAll("rect.hms").data(inR).join("rect").attr("class", "hms")
-      .attr("x", (d) => x(d.date) - cw / 2).attr("width", cw + 0.3)
-      .attr("y", pmH + gap).attr("height", hmsH).attr("fill", (d) => densColor[d.hms]);
-
-    // fire lanes
-    const laneY0 = pmH + gap + hmsH + gap;
-    lanes.forEach((f, i) => {
-      const x0 = x(f.start), x1 = x(f.end);
-      const w = Math.max(2, x1 - x0);
-      const ly = laneY0 + i * laneH;
-      plot.append("rect").attr("x", x0).attr("y", ly).attr("width", w).attr("height", laneH - 4)
-        .attr("fill", FIRE).attr("opacity", f.bayHit ? 0.9 : 0.35).attr("rx", 2)
-        .attr("stroke", S.fire && S.fire.id === f.id ? "#111" : "none").attr("stroke-width", 2)
-        .style("cursor", "pointer")
-        .on("mousemove", (event) => FP.showTip(event, fireTip(f)))
-        .on("mouseleave", () => FP.hideTip())
-        .on("click", () => focusFire(f));
-      const label = `${f.short} · ${fmtAcres(f.acres)} acres`;
-      if (f.end < S.range[0] || f.start > S.range[1]) return; // fire is outside the zoomed range: no label
-      const vx0 = Math.max(0, x0), vx1 = Math.min(iw, x1); // visible part of the bar
-      const inside = vx1 - vx0 > 120;
-      plot.append("text").attr("x", inside ? vx0 + 5 : Math.min(iw - 4, vx1 + 5)).attr("y", ly + laneH - 8)
-        .attr("text-anchor", !inside && x1 + 5 > iw - 4 ? "end" : "start")
-        .attr("font-size", 10).attr("font-family", FONT).attr("pointer-events", "none")
-        .attr("fill", inside && f.bayHit ? "#fff" : "#1f2937").text(label);
-    });
-
-    g.append("g").attr("class", "axis").attr("transform", `translate(0,${bodyH})`)
-      .call(d3.axisBottom(x).ticks(Math.max(4, Math.min(10, Math.floor(iw / 85)))));
-    g.append("text").attr("x", iw / 2).attr("y", bodyH + 36).attr("text-anchor", "middle").attr("font-size", 11).attr("font-family", FONT).attr("fill", "#555").text("Date (2020)");
-    // row labels for the smoke strip and the fire bars
-    g.append("text").attr("x", -6).attr("y", pmH + gap + hmsH - 2).attr("text-anchor", "end")
-      .attr("font-size", 10).attr("font-family", FONT).attr("fill", "#555").text("Smoke");
-    g.append("text").attr("x", -6).attr("y", pmH + gap + hmsH + gap + 11).attr("text-anchor", "end")
-      .attr("font-size", 10).attr("font-family", FONT).attr("fill", "#555").text("Fires");
-
+    // hover readout replaces the old sticky day bar
     const hover = g.append("line").attr("y1", 0).attr("y2", pmH).attr("stroke", "#555").attr("stroke-dasharray", "2,3").style("display", "none");
-    const sel = g.append("line").attr("y1", 0).attr("y2", bodyH).attr("stroke", "#111").attr("stroke-width", 1.5).style("display", "none");
-    reg.set("c1", (d) => {
-      const inside = d >= S.range[0] && d <= S.range[1];
-      sel.style("display", inside ? null : "none").attr("x1", x(d)).attr("x2", x(d));
-    });
-
-    const brush = d3.brushX().extent([[0, 0], [iw, pmH]]).on("end", (event) => {
-      if (!event.sourceEvent) return;
-      if (!event.selection) {
-        const px = d3.pointer(event.sourceEvent, g.node())[0];
-        setDate(x.invert(px));
-        return;
-      }
-      S.range = event.selection.map(x.invert).map((d) => d3.timeDay.round(d));
-      S.fire = null;
-      redrawAll();
-    });
-    g.append("g").attr("class", "brush").call(brush)
-      .select(".overlay")
-      .on("mousemove.tip", (event) => {
-        const px = d3.pointer(event, g.node())[0];
-        hover.style("display", null).attr("x1", px).attr("x2", px);
-        FP.showTip(event, tipDay(x.invert(px)));
+    g.append("rect").attr("width", iw).attr("height", pmH).attr("fill", "transparent")
+      .on("mousemove", (event) => {
+        const day = d3.timeDay.round(x.invert(d3.pointer(event, g.node())[0]));
+        const r = rowAt(day);
+        hover.style("display", null).attr("x1", x(day)).attr("x2", x(day));
+        FP.showTip(event, `<b>${fmtL(day)}</b><br>Air on the ground: <b>${r && r.median != null ? r.median.toFixed(0) + " µg/m³" : "—"}</b>` +
+          `<br>Smoke in the sky: ${r ? densLabel[r.hms] : "—"}`);
       })
-      .on("mouseleave.tip", () => { hover.style("display", "none"); FP.hideTip(); });
+      .on("mouseleave", () => { hover.style("display", "none"); FP.hideTip(); });
+
+    // show the layers for the current step
+    const apply = (animate) => {
+      const t = (sel) => (animate ? sel.transition().duration(450) : sel);
+      t(smoke).attr("opacity", tlStep >= 2 ? 1 : 0);
+      t(ann1).attr("opacity", tlStep === 1 ? 1 : 0);
+      d3.select("#tl-caption").html(STEP_CAPTIONS[tlStep]);
+      d3.selectAll("#tl-steps button[data-step]").classed("on", function () { return +this.dataset.step === tlStep; });
+      d3.select("#tl-next").attr("disabled", tlStep === 2 ? true : null);
+      d3.selectAll("#legend-hms .smoke-key").style("display", tlStep >= 2 ? null : "none");
+    };
+    apply(false);
+    reg.set("c1-step", () => {}); // no linked date marker on this chart
+    chart1.apply = apply;
   }
+
+  d3.selectAll("#tl-steps button[data-step]").on("click", function () { tlStep = +this.dataset.step; chart1.apply && chart1.apply(true); });
+  d3.select("#tl-next").on("click", () => { if (tlStep < 2) { tlStep += 1; chart1.apply && chart1.apply(true); } });
 
   // ---------- 2. Calendar heatmap ----------
   function chart2() {
@@ -544,13 +516,15 @@
   // ---------- 6. Time machine ----------
   // Race bars are neutral until a reader picks counties; picked counties keep their own color.
   const RACE_NEUTRAL = "#cfc8bc";
+  const RACE_STAR = "Santa Cruz"; // the story's county, shown in the article's unhealthy-air red
+  const RACE_RED = "#7f1d1d";
   let racePaint = null;
   function chart6() {
     const rowH = 26;
     const m = { top: 8, right: 170, bottom: 50, left: 100 };
     const H = m.top + counties.length * rowH + m.bottom;
     const { g, iw } = mk("#v-race", H, m);
-    const maxFinal = d3.max(counties, (c) => cum.get(c)[nDays - 1].e);
+    const maxFinal = d3.max(counties, (c) => cum.get(c)[nRace - 1].e);
     const x = d3.scaleLinear().domain([0, maxFinal]).range([0, iw]);
     const y = d3.scaleBand().domain(counties).range([0, counties.length * rowH]).padding(0.18);
     let rank = new Map(counties.map((c, i) => [c, i + 1]));
@@ -558,7 +532,7 @@
     g.append("g").attr("class", "axis").attr("transform", `translate(0,${axY})`)
       .call(d3.axisBottom(x).ticks(5).tickFormat(d3.format(",")));
     g.append("text").attr("x", iw / 2).attr("y", axY + 38).attr("text-anchor", "middle").attr("font-size", 11).attr("font-family", FONT).attr("fill", "#555")
-      .text("Total pollution above background so far (µg/m³ added up over days)");
+      .text("Smoke dose so far: daily PM2.5 above the normal 12 µg/m³, added up since Aug. 1");
 
     // full-width transparent rows make the whole line clickable, not just the bar
     const hits = g.selectAll("rect.hit").data(counties, (c) => c).join("rect").attr("class", "hit")
@@ -570,8 +544,8 @@
       .style("cursor", "pointer")
       .on("click", (event, c) => FP.toggleCounty(c))
       .on("mousemove", (event, c) => {
-        const o = cum.get(c)[d3.timeDay.count(YEAR[0], S.date)];
-        FP.showTip(event, `<b>${c}</b> · #${rank.get(c)} of ${counties.length}<br>Total above background: ${d3.format(",")(Math.round(o.e))}<br>Unhealthy days (35+): ${o.s}<br><span style="opacity:.7">Click to ${FP.sel.has(c) ? "unfollow" : "follow"}</span>`);
+        const o = cum.get(c)[raceIdx(S.date)];
+        FP.showTip(event, `<b>${c}</b> · #${rank.get(c)} of ${counties.length}<br>Smoke dose: ${d3.format(",")(Math.round(o.e))}<br>Unhealthy days (35+): ${o.s}<br><span style="opacity:.7">Click to ${FP.sel.has(c) ? "unfollow" : "follow"}</span>`);
       })
       .on("mouseleave", () => FP.hideTip());
     const names = g.selectAll("text.n").data(counties, (c) => c).join("text").attr("class", "n")
@@ -584,26 +558,28 @@
     // story annotation inside the Santa Cruz bar once the CZU fire has started
     const CZU_START = parse("2020-08-16");
     const czu = g.append("text").attr("font-size", 10).attr("font-family", FONT).attr("font-style", "italic")
-      .attr("fill", "#222").style("pointer-events", "none").text("CZU fire ignites in the county Aug. 16");
+      .attr("fill", "#fff").style("pointer-events", "none").text("CZU fire ignites in the county Aug. 16");
 
-    let lastIdx = d3.timeDay.count(YEAR[0], S.date);
+    let lastIdx = raceIdx(S.date);
     const valText = (c) => {
       const o = cum.get(c)[lastIdx];
       return `${FP.sel.has(c) ? "#" + rank.get(c) + " · " : ""}${d3.format(",")(Math.round(o.e))} · ${o.s} unhealthy ${o.s === 1 ? "day" : "days"}`;
     };
     racePaint = () => {
       const any = FP.sel.size > 0;
-      bars.attr("fill", (c) => (!any || FP.sel.has(c) ? (any ? countyColor(c) : RACE_NEUTRAL) : RACE_NEUTRAL))
-        .attr("opacity", (c) => (FP.isDimmed(c) ? 0.55 : 1))
+      const dim = (c) => c !== RACE_STAR && FP.isDimmed(c); // Santa Cruz stays visible as the comparison
+      // Santa Cruz is red by default; counties a reader picks get their own color
+      bars.attr("fill", (c) => (FP.sel.has(c) ? countyColor(c) : c === RACE_STAR ? RACE_RED : RACE_NEUTRAL))
+        .attr("opacity", (c) => (dim(c) ? 0.55 : 1))
         .attr("stroke", (c) => (FP.sel.has(c) ? "#222" : "none")).attr("stroke-width", 1);
-      names.attr("font-weight", (c) => (FP.sel.has(c) ? 700 : 400)).attr("fill", (c) => (FP.isDimmed(c) ? "#999" : "#222"));
-      vals.attr("font-weight", (c) => (FP.sel.has(c) ? 700 : 400)).attr("fill", (c) => (FP.isDimmed(c) ? "#aaa" : "#333")).text(valText);
+      names.attr("font-weight", (c) => (FP.sel.has(c) || c === RACE_STAR ? 700 : 400)).attr("fill", (c) => (dim(c) ? "#999" : "#222"));
+      vals.attr("font-weight", (c) => (FP.sel.has(c) || c === RACE_STAR ? 700 : 400)).attr("fill", (c) => (dim(c) ? "#aaa" : "#333")).text(valText);
       d3.select("#race-clear").style("display", any ? null : "none");
     };
     racePaint();
 
     reg.set("c6", (d) => {
-      const idx = d3.timeDay.count(YEAR[0], d);
+      const idx = raceIdx(d);
       lastIdx = idx;
       const order = counties.slice().sort((a, b) => cum.get(b)[idx].e - cum.get(a)[idx].e);
       rank = new Map(order.map((c, i) => [c, i + 1]));
@@ -640,41 +616,49 @@
   // legends / chrome wiring
   const lh = d3.select("#legend-hms");
   if (!lh.empty()) {
-    lh.append("span").html(`<i style="background:#7f1d1d;opacity:.6"></i>Line above 35 µg/m³ (unhealthy)`);
-    lh.append("span").style("color", "#555").style("margin-left", "14px").text("Smoke strip:");
-    densLabel.forEach((l, i) => lh.append("span").html(`<i style="background:${densColor[i]}"></i>${l}`));
-    lh.append("span").style("color", "#555").style("margin-left", "14px").text("Fires:");
-    lh.append("span").html(`<i style="background:${FIRE};opacity:.9"></i>Inside the Bay Area`);
-    lh.append("span").html(`<i style="background:${FIRE};opacity:.35"></i>Outside the Bay Area`);
+    lh.append("span").html(`<i style="background:#c45c26;height:3px;border-radius:0"></i>Air on the ground (Bay median PM2.5)`);
+    lh.append("span").html(`<i style="background:#7f1d1d;opacity:.6"></i>Unhealthy (35 µg/m³ or more)`);
+    lh.append("span").attr("class", "smoke-key").style("color", "#555").style("margin-left", "10px").text("Smoke in the sky:");
+    densLabel.slice(1).forEach((l, i) => lh.append("span").attr("class", "smoke-key")
+      .html(`<i style="background:${SMOKE_INK};opacity:${smokeOpacity[i + 1] + 0.08}"></i>${l}`));
   }
 
-  d3.selectAll("#tl-zoom button").on("click", function () {
-    S.range = this.dataset.z === "season" ? SEASON_RANGE.slice() : YEAR.slice();
-    S.fire = null;
-    redrawAll();
-  });
+  // Race captions: Play pauses on each of these dates so readers see what happened, then Continue resumes.
+  const RACE_STOPS = [
+    [new Date(2020, 7, 18), "<b>Aug. 18:</b> Santa Cruz takes the lead, two days after the CZU fire started inside the county."],
+    [new Date(2020, 8, 11), "<b>Sept. 11:</b> the Bay Area’s worst day. Every county’s bar jumps, but Santa Cruz is already far ahead."],
+    [new Date(2020, 9, 2), "<b>Oct. 2:</b> a third wave of smoke. Other counties close some of the gap, but Santa Cruz stays on top."]
+  ];
+  function raceCaption(d) {
+    if (+d >= +RACE[1]) {
+      const end = nRace - 1;
+      const order = counties.slice().sort((a, b) => cum.get(b)[end].e - cum.get(a)[end].e);
+      const [first, second] = order.map((c) => ({ c, ...cum.get(c)[end] }));
+      return `<b>By Nov. 15,</b> ${first.c}’s smoke dose was about <b>${Math.round((first.e / second.e - 1) * 100)}% larger</b> ` +
+        `than the next county’s (${second.c}), with ${first.s} unhealthy days. Press Play to see when it pulled ahead.`;
+    }
+    const passed = RACE_STOPS.filter(([sd]) => +sd <= +d);
+    return passed.length ? passed[passed.length - 1][1] : "<b>Early August:</b> little smoke yet, and the counties stay close together.";
+  }
+  const syncRaceCaption = () => d3.select("#race-caption").html(raceCaption(S.date));
+  window.addEventListener("tl-date", syncRaceCaption);
 
-  d3.select("#sb-reset").on("click", () => {
-    S.range = YEAR.slice();
-    S.fire = null;
-    S.date = DEFAULT_DATE;
-    redrawAll();
-  });
-
+  function stopRace(label) {
+    clearInterval(tmTimer); tmTimer = null;
+    d3.select("#tm-play").text(label).classed("playing", false);
+  }
   d3.select("#tm-slider").on("input", function () {
-    setDate(d3.timeDay.offset(YEAR[0], +this.value));
+    if (tmTimer) stopRace("Play fire season");
+    setDate(d3.timeDay.offset(RACE[0], +this.value));
   });
   d3.select("#tm-play").on("click", function () {
-    if (tmTimer) {
-      clearInterval(tmTimer); tmTimer = null; d3.select(this).text("Play year"); return;
-    }
-    if (+S.date >= +YEAR[1]) S.date = YEAR[0];
-    d3.select(this).text("Pause");
+    if (tmTimer) { stopRace("Continue ▶"); return; }
+    if (+S.date >= +RACE[1]) setDate(RACE[0]);
+    d3.select(this).text("Pause").classed("playing", true);
     tmTimer = setInterval(() => {
-      if (+S.date >= +YEAR[1]) {
-        clearInterval(tmTimer); tmTimer = null; d3.select("#tm-play").text("Play year"); return;
-      }
       setDate(d3.timeDay.offset(S.date, 1));
+      if (+S.date >= +RACE[1]) { stopRace("Replay"); return; }
+      if (RACE_STOPS.some(([sd]) => +sd === +S.date)) stopRace("Continue ▶");
     }, 110);
   });
 

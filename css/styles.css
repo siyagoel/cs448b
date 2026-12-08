@@ -236,3 +236,13 @@ footer.site {
   border-radius: 2px;
   vertical-align: middle;
 }
+/* Chart 2 (map): two steps, centered map, collapsed explore panel */
+#p3-step2 #v-county-map { max-width: 460px; margin: 0 auto; }
+.p3-explore { margin-top: 14px; border-top: 1px solid #e5dfd4; padding-top: 10px; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 0.85rem; }
+.p3-explore summary { cursor: pointer; color: #555; }
+.p3-explore-body { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 12px 0 4px; }
+.p3-explore .ctl { display: inline-flex; align-items: center; gap: 8px; }
+.p3-explore input[type="range"] { width: 160px; }
+.p3-explore button { font: inherit; border: 1px solid var(--ink); background: #fff; color: var(--ink); padding: 4px 10px; cursor: pointer; }
+.p3-explore #p3-level button { margin-left: -1px; }
+.p3-explore #p3-level button.on { background: var(--ink); color: #fff; }

@@ -61,3 +61,15 @@ table.compare td {
 }
 
 table.compare th { background: #efe8dc; }
+
+/* Chart 1 styles */
+.tl-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 10px; font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 0.88rem; }
+.tl-steps-label { color: var(--muted); margin-right: 2px; }
+.tl-steps button { font: inherit; border: 1px solid #cfc8bc; background: #fff; color: #222; padding: 6px 12px 6px 8px; cursor: pointer; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; }
+.tl-steps button .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #ece6dc; font-size: 0.75rem; font-weight: 600; }
+.tl-steps button.on { border-color: #222; background: #222; color: #fff; }
+.tl-steps button.on .num { background: #fff; color: #222; }
+.tl-steps .tl-next { border-color: #8a3b12; color: #8a3b12; padding: 6px 14px; margin-left: auto; }
+.tl-steps .tl-next[disabled] { opacity: 0.35; cursor: default; }
+.tl-caption { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 1.02rem; line-height: 1.45; color: #222; margin: 0 0 10px; min-height: 2.9em; }
+.tl-caption b { color: #7f1d1d; }
