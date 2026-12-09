@@ -8,7 +8,7 @@
   const densColor = ["#eceae6", "#c5cad3", "#8f99a8", "#4b5563"];
   // dark red = smoke and unhealthy air together (same red as unhealthy air in chart 1); gray = smoke only;
   // orange = unhealthy air only (PM2.5 color)
-  const C = { agree: "#7f1d1d", smokeOnly: "#a9b1bd", pmOnly: "#c45c26", neither: "#efebe4" };
+  const C = { agree: "#7f1d1d", smokeOnly: "#a9b1bd", pmOnly: "#5a2d93", neither: "#efebe4" };
   const CAT_LABEL = {
     agree: "Smoke and unhealthy air",
     smokeOnly: "Smoke, but air not unhealthy",
@@ -57,10 +57,11 @@
     const pct = d3.format(".0%");
     d3.select("#p3-thr").text(S.thr);
     d3.select("#p3-sum").html(
-      high === 0
+      (high === 0
         ? `No county-day reaches ${S.thr} µg/m³.`
         : `${c.agree === high ? "<b>Every</b>" : `<b>${pct(c.agree / high)}</b> of`} county-day${c.agree === high ? "" : "s"} with unhealthy air (${S.thr} µg/m³ or more) had smoke in the sky (${densLabel[S.minLevel].toLowerCase()} or thicker). ` +
-          `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`
+          `But only <b>${pct(smoke ? c.agree / smoke : 0)}</b> of smoky county-days had unhealthy air.`) +
+      `<span style="display:block;margin-top:4px;font-size:.85em;color:#666;font-weight:400">A county-day counts each day separately for each county. For example, if 8 counties had smoke on the same date, that date adds 8 county-days.</span>`
     );
   }
 
