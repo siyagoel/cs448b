@@ -13,10 +13,9 @@ On Sept. 9, 2020, satellites saw heavy smoke over all ten Bay Area counties, but
 Five interactive charts:
 
 1. Timeline of PM2.5, satellite smoke and named fires (zoom, click a day or a fire)
-2. County race of cumulative pollution (play, scrub, follow counties)
-3. County map and bars of smoke vs. unhealthy air (play, adjust thresholds, linked selection)
-4. 2017–2021 fire-season calendar (time lapse)
-5. Smoky days with vs. without a fire in the county (filters, county focus)
+2. County map and bars of smoke vs. unhealthy air (play, adjust thresholds, linked selection)
+3. County race of cumulative pollution (play, scrub, follow counties)
+4. Smoky days with vs. without a fire in the county (filters, county focus)
 
 ## Run locally
 
