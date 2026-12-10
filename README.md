@@ -8,9 +8,9 @@ An interactive explainer for CS 448B (Fall 2026) by Siya Goel, Rubina Shrestha a
 
 ## What it shows
 
-On Sept. 9, 2020, satellites saw heavy smoke over all ten Bay Area counties, but no county's air monitors reached EPA's unhealthy level. The article combines EPA PM2.5 monitors, NOAA satellite smoke and CalFire fire records to show how often smoke in the sky actually meant unhealthy air, where and when the two agreed, how 2020 compares to 2017–2021, and what changed when a fire was burning in the same county.
+On Sept. 9, 2020, satellites saw heavy smoke over all ten Bay Area counties, but no county's air monitors reached EPA's unhealthy level. The article combines EPA PM2.5 monitors, NOAA satellite smoke and CalFire fire records to show how often smoke in the sky actually meant unhealthy air, where and when the two agreed, and what changed when a fire was burning in the same county.
 
-Five interactive charts:
+Four interactive charts:
 
 1. Timeline of PM2.5, satellite smoke and named fires (zoom, click a day or a fire)
 2. County map and bars of smoke vs. unhealthy air (play, adjust thresholds, linked selection)
